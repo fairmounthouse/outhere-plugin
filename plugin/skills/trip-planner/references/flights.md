@@ -73,8 +73,9 @@ C1. Fallback: Google Flights' date grid in the browser (click the departure date
 
 ### Steps
 1.  `search_dates(origin=<o>, destination=<d>, start_date=<s>, end_date=<e>, trip_nights=<n>, currency=<code>)`.
-2.  Take the 3 cheapest dates.
-3.  Before anything is booked or saved, run "Workflow: Flight search" for the date the traveller picks: dates give one cheapest economy fare for 1 adult, not itineraries for the party.
+2.  Take the 3 cheapest dates, plus any date the traveller named.
+3.  For each, show its `options`: every airline's cheapest flight that day (up to 10, cheapest first) with flight numbers, departure and arrival times, stops and duration, and `options_count`, the number of flights Google showed. Never show only the price when options came back. On a round trip the options are outbound flights priced as the whole trip; the return is picked later.
+4.  Before anything is booked or saved, run "Workflow: Flight search" for the date the traveller picks: it lists every flight that day (paged), the returns and the party's price. Dates are economy for 1 adult, and baggage is not in this data.
 
 ### Limits
 31 days a call; each day in the window is a page load (a full month is 31 of the 150 a day). At most 3 windows (about 3 months) per question.
@@ -83,7 +84,7 @@ C1. Fallback: Google Flights' date grid in the browser (click the departure date
 Each date's price is economy, 1 adult; say so for a larger party.
 
 ### Output
-"Cheapest departures <window>, economy, 1 adult, <trip_nights> nights: <date> <price>, <date> <price>, <date> <price> (Google Flights, read <checked_at>)." with each date's `booking_url`, and the offer to search the chosen date for the party.
+"Cheapest departures <window>, economy, 1 adult, <trip_nights> nights (Google Flights, read <checked_at>)", then per date a table: airline, flight numbers, departs, arrives, stops, price, and "<options_count> flights that day". Each date's `booking_url`, and the offer to search the chosen date for every flight and the party.
 
 ### If it fails
 As "Workflow: Flight search"; `INVALID` "covers <n> days; the limit is 31": split the window.

@@ -1,7 +1,7 @@
 {
   "name": "outhere",
   "displayName": "Outhere",
-  "version": "0.3.16",
+  "version": "0.3.17",
   "description": "Plan a trip from the posts and videos you saved: Claude reads them, checks every place is real and open, compares flight, hotel and tour prices across booking sites with the source and date on every price, and keeps one trip board you can export to Google My Maps.",
   "author": { "name": "Outhere", "url": "https://outhere.com" },
   "license": "MIT"
