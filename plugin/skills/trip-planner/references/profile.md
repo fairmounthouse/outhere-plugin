@@ -91,7 +91,7 @@ Free; about 1 s.
 The traveller asks to remove something from their profile, or to clear their recent searches.
 
 ### Check first
-C1. Fallback: "Outhere isn't connected here; you can delete it on pinnable.vercel.app."
+C1. Fallback: "Outhere isn't connected here; you can delete it on getouthere.vercel.app."
 
 ### Inputs
 `what`: a preference key, or `searches` for the recent searches. "Forget everything": every saved key plus `searches`.

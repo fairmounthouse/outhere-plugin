@@ -352,7 +352,7 @@ Non-error signals in results: `rates_note` (a hotel returned no rates twice: say
 *   Agent, without asking: a tool failed twice on the same call; a result lacked what its description promises (a price with no link); you needed 3 or more calls, or another tool, to finish one step beyond what the workflow's own steps prescribe; a description or parameter misled you or you picked the wrong tool first; the traveller asked for something no Outhere tool does.
 
 ### Check first
-C1. Fallback: say "Outhere isn't connected here, so I can't send the report; you can tell them at pinnable.vercel.app."
+C1. Fallback: say "Outhere isn't connected here, so I can't send the report; you can tell them at getouthere.vercel.app."
 
 ### Inputs
 *   `kind`, traveller: `wrong_price`, `wrong_place`, `closed_or_moved`, `broken_link`, `missing`, `other`. Agent: `tool_error`, `bad_flow`, `confusing_tool`, `missing_capability`.

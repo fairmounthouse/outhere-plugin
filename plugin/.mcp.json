@@ -2,9 +2,9 @@
   "mcpServers": {
     "outhere": {
       "type": "http",
-      "url": "https://pinnable.vercel.app/mcp",
+      "url": "https://getouthere.vercel.app/mcp",
       "headers": {
-        "X-Pinnable-Plugin": "0.3.14"
+        "X-Pinnable-Plugin": "0.3.15"
       }
     }
   }

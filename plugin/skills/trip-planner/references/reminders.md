@@ -103,7 +103,7 @@ Free; about 1 s.
 The traveller asks what they are watching, wants a target changed, a watch paused or stopped, or a reminder removed; or a limit was hit.
 
 ### Check first
-C1. Fallback: "Outhere isn't connected here; you can see and stop your watches on pinnable.vercel.app. Reminders keep emailing until stopped with Outhere connected."
+C1. Fallback: "Outhere isn't connected here; you can see and stop your watches on getouthere.vercel.app. Reminders keep emailing until stopped with Outhere connected."
 
 ### Inputs
 `watch_id` from `list_watches` or `get_profile`; `reminder_id` from `list_reminders`.
