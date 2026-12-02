@@ -1,0 +1,11 @@
+{
+  "name": "outhere",
+  "owner": { "name": "Outhere", "url": "https://outhere.com" },
+  "plugins": [
+    {
+      "name": "outhere",
+      "source": "./plugin",
+      "description": "Trip planning from your saved posts, with sourced places and prices compared across booking sites."
+    }
+  ]
+}

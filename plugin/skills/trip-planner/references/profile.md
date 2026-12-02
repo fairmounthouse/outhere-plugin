@@ -1,0 +1,118 @@
+# The traveller's profile
+
+Contents:
+- Workflow: Load the profile
+- Workflow: Save a preference
+- Workflow: Forget a preference
+
+The profile is shared with the Outhere website: a change on either side shows on the other at the next read. The chat wins: what the traveller says now overrides a saved value for this trip; the saved one changes only when they ask.
+
+**Currency and market.** Price tools use the saved currency when you pass none; Google Flights and Google Hotels price in it directly, other prices are converted with the rate, its date and source in `fx_shown` or `fx_to_usd`. Show the traveller's currency and keep the USD figure beside it. Google prices differ by the country they are offered in: they are read for the saved `home_country`, else the country of the saved currency when it has only one, else the server's default; `market` on each answer says which. Watches and alerts stay in USD and are priced in the server's default market.
+
+## Workflow: Load the profile
+
+### When
+Once at the start of every trip chat (it is also check C1), and whenever the traveller asks what is saved.
+
+### Check first
+None: this call is C1. If it fails, use the C1 lines in [capabilities.md](capabilities.md), "When a check fails", and plan with what the traveller says.
+
+### Inputs
+`agent_surface` and `capabilities` as in [capabilities.md](capabilities.md), "Before a workflow".
+
+### Steps
+1.  `get_profile(agent_surface=<surface>, capabilities=[...], agent_model=<model>, app_plan=<plan>)`, leaving out what you do not know ([capabilities.md](capabilities.md), "Before a workflow").
+2.  Preferences: if any are saved, name them all in one question: "Use your saved preferences: <key value, ...>? Say which to skip." Apply only the ones they approve. None saved: say nothing about preferences.
+3.  Stale ones (`stale: true`, set over 6 months ago): ask in the same message "Your <key> (<value>) was saved in <month year>. Still right?" A no: do not apply it, and offer "Update it, or delete it?" ("Workflow: Save a preference" or "Workflow: Forget a preference").
+4.  Trips: if the destination is known and trips match it (as in [board.md](board.md), "Workflow: Create a trip board", Inputs), say "You have a board '<name>' (<dates>, <places> places). Use it?", or with several "Which board: <names with dates>, or a new one?"
+5.  Recent searches: in the same message, offer at most one watch, for the newest search with a future date: "You looked at <route or hotel> for <date>; want me to watch the price?" Create it only on yes ([reminders.md](reminders.md), "Workflow: Price watch").
+
+### Limits
+One call at the start of a chat (it is C1 for every later workflow), plus one when the traveller asks what is saved, one to confirm a deletion, and one to re-read an id after `NOT_FOUND`.
+
+### Verify
+Every value you apply was approved in this chat.
+
+### Output
+The one-message question in steps 2 to 4; after the answer, one line: "Using: <approved values>."
+
+### If it fails
+`UNAUTHORIZED` or no such tool: C1 failure lines. `UNAVAILABLE`: retry once after 60 s; then plan without the profile and say "I couldn't read your Outhere profile, so I'll ask instead."
+
+### Cost and time
+Free; about 1 s.
+
+## Workflow: Save a preference
+
+### When
+The traveller asks to save something ("remember I fly from HKG"), or states a lasting preference ("we're always 3 adults"): offer to save it once per value. Never save a guess, a default, or something read from their searches or bookings.
+
+### Check first
+C1. Fallback: "Outhere isn't connected here, so I can't save it for next time; I'll use it in this chat."
+
+### Inputs
+`key` and `value` in the tool's format:
+
+| Key | Value |
+|---|---|
+| `currency` | ISO 4217 code with a published rate: `"HKD"` |
+| `home_airports` | 1 to 5 IATA codes: `["HKG"]` (look up names with `find_airports`) |
+| `passport_country` | ISO 3166 two-letter code: `"HK"` |
+| `home_country` | ISO 3166 two-letter code of the country they book from (not their passport): `"HK"`. Offer to save it when they say where they book from |
+| `travellers` | 1 to 30 |
+| `rooms` | 1 to 10 |
+| `budget_per_person_night` | `{"amount": 600, "currency": "HKD"}` |
+| `pace` | `relaxed`, `moderate` or `packed` |
+| `dietary`, `interests` | lists of short texts: `["vegetarian"]`; the value replaces the saved list, so send the saved items plus the new one |
+| `mobility` | a short text |
+
+### Steps
+1.  Show exactly what will be saved, with the old value when it replaces one: "Save <key> = <value> to your Outhere profile (replacing <old>)? It also shows on the website." Wait for yes.
+2.  `set_preference(key=<key>, value=<value>)`.
+
+### Limits
+One key per call.
+
+### Verify
+The answer's `saved` holds the key and value you showed; if not, show what was saved and ask "Should I correct it to <value>?"
+
+### Output
+"Saved <key>. It shows on the website too."
+
+### If it fails
+`INVALID` names the rule (a currency with no published rate, an unknown airport code, a 3-letter country code, a number out of range, a pace not in the list): fix the value as the message says, show it again and ask. `UNAVAILABLE` "Exchange rates can't be read right now": try once more after 60 s; then say "I couldn't save the currency right now; I'll use it in this chat."
+
+### Cost and time
+Free; about 1 s.
+
+## Workflow: Forget a preference
+
+### When
+The traveller asks to remove something from their profile, or to clear their recent searches.
+
+### Check first
+C1. Fallback: "Outhere isn't connected here; you can delete it on pinnable.vercel.app."
+
+### Inputs
+`what`: a preference key, or `searches` for the recent searches. "Forget everything": every saved key plus `searches`.
+
+### Steps
+1.  Ask: "Delete <key> (<value>) from your Outhere profile?" For searches: "Clear your <n> recent searches?" (the count from `get_profile`). For everything: list them all in one question. Wait for yes.
+2.  `forget_preference(what=<key>)`, one call per key.
+3.  Stop using that value in this chat.
+4.  Trips, watches and reminders are not preferences: stop watches and reminders with [reminders.md](reminders.md), "Workflow: Manage watches and reminders"; Outhere has no tool to delete one trip; the website's Delete account removes the account and everything in it.
+
+### Limits
+One key per call.
+
+### Verify
+`get_profile` afterwards no longer lists the key (for `searches`: no recent searches).
+
+### Output
+"Deleted <key> from your profile."
+
+### If it fails
+`INVALID` "what must be one of ...": use a key from the table in "Workflow: Save a preference" or `searches`. The key still listed after the call: call once more; still there, tell the traveller and file `report_issue(reporter="agent", kind="tool_error", tool="forget_preference", what="key still listed after delete")`.
+
+### Cost and time
+Free; about 1 s.
