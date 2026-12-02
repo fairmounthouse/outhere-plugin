@@ -11,7 +11,7 @@ Contents:
 
 *   **Airports.** Every flight tool takes 3-letter IATA codes. A city or airport name: `find_airports(query=<name>)` returns up to 10 with codes. A city with several airports (Tokyo: HND, NRT): search each, one at a time, and say which you searched. Default origin: the saved `home_airports` once confirmed ([profile.md](profile.md)); else ask "Which airport do you fly from?"
 *   **Google searches run one at a time**, and the same search within 15 minutes returns the stored result with its first `checked_at` ([board.md](board.md)).
-*   **Page loads.** Each traveller has 150 Google page loads a day (reset 00:00 UTC): a one-way `search_flights` is 1, a round trip 1 + `outbounds`, `search_dates` 1 per day in the window, `search_explore` 1.
+*   **Page loads.** Each traveller has 150 Google page loads a day (reset 00:00 UTC): a one-way `search_flights` is 1, a round trip 1 + `outbounds`, `search_dates` 1 per day in the window, `search_explore` 1. A search answered from a stored read (the same search within 15 minutes, another `offset`, `detail="full"`) uses none.
 *   **Browser fallback** without the connector: Google Flights at `https://www.google.com/travel/flights?q=flights+from+<ORIG>+to+<DEST>+on+<YYYY-MM-DD>+through+<YYYY-MM-DD>`, read only. Set the page's own travellers, cabin and currency controls before reading; a link's values can be ignored (as in [hotels.md](hotels.md), "Reading Google Hotels in the browser"). Without a browser: give that link and "prices not checked".
 *   **Saving a flight** to the board ([board.md](board.md), "Workflow: Budget") only after the traveller picks it: `kind` `flight`, `maps_query` like `HKG-TPE 2027-04-10 BR 856`, the price with `per: group` and the result's `price_basis`.
 
@@ -37,8 +37,9 @@ C1. Fallback: the browser route above (C2), else the Google Flights link.
 1.  `search_flights(origin=<o>, destination=<d>, departure_date=<d1>, return_date=<d2>, adults=<n>, cabin=<c>, max_stops=<s>, currency=<code>)`.
 2.  Read `summary`: count, price range, cheapest nonstop, cheapest per airline.
 3.  Round trip: the cheapest outbounds are often one airline. If the traveller named an airline, or `summary` shows other airlines flying the route that are missing from the itineraries, run once more with `airlines=[<codes>]` (2-letter IATA codes).
-4.  More itineraries: `offset=15`, then 30, while the traveller asks. `detail="full"` only when they ask about aircraft, legroom or amenities.
-5.  Only when the traveller asks whether a fare is good: read the Google Flights page (the browser-fallback URL above) with web fetch, else in the browser, and quote "Prices are currently low | typical | high" with the date. Neither works: "Google's price level not confirmed". Never call a fare cheap yourself.
+4.  More itineraries: `offset=15`, then 30, while the traveller asks. `detail="full"` only when they ask about aircraft, legroom, amenities or each leg's CO2.
+5.  Read the rest from the rows, not a new search. Legs give airport codes (`from`, `to`); `airports` names each code once. Per itinerary: `duration` (total minutes with connections), `layovers` (airport, minutes, `overnight`, `change_of_airport`), `self_transfer` (separate tickets: the traveller rechecks bags and misses a connection at their own risk), `mixed_cabin`, and Google's CO2 for all adults (`co2_g`, `co2_delta_pct` against the route's `co2_typical_g` in `summary`, `co2_tag` lower, typical or higher). Per leg: `operated_by` (a codeshare's operating airline code), `overnight`, `cabin` when it differs from the one searched. On a round trip these describe the outbound; `return` holds the return's, its legs from `first_leg` (0-based) on, and `summary` has `return_co2_typical_g`.
+6.  Only when the traveller asks whether a fare is good: read the Google Flights page (the browser-fallback URL above) with web fetch, else in the browser, and quote "Prices are currently low | typical | high" with the date. Neither works: "Google's price level not confirmed". Never call a fare cheap yourself.
 
 ### Limits
 One search per route and date pair; at most 2 extra calls (`airlines`, `offset`) per question unless the traveller asks. A round trip uses 6 page loads with the default `outbounds`.
@@ -47,7 +48,7 @@ One search per route and date pair; at most 2 extra calls (`airlines`, `offset`)
 `price_basis` names the party ("total for <n> adults, round trip"): `n` is the traveller's count. Each itinerary you show has a `booking_url`. `market` says which country Google priced for: repeat it.
 
 ### Output
-`summary`'s count and price range, then the 5 cheapest itineraries (plus the cheapest nonstop if it is not among them): airline and flight numbers · depart and arrive (local times, airports) · stops · duration · price (currency, `price_usd`) and `price_basis` · booking link · checked `checked_at`. Then "Prices as offered in <market>."
+`summary`'s count and price range, then the 5 cheapest itineraries (plus the cheapest nonstop if it is not among them): airline and flight numbers (and "operated by" for a codeshare) · depart and arrive (local times, airports) · stops with each layover's airport and length (say overnight or change of airport) · duration · price (currency, `price_usd`) and `price_basis` · booking link · checked `checked_at`. Say "self transfer: separate tickets" on any itinerary with `self_transfer`. CO2 when the traveller asks or compares flights: "<co2_g / 1000> kg CO2e for <n> adults, <co2_delta_pct>% against typical (Google's estimate)". Then "Prices as offered in <market>."
 
 ### If it fails
 *   `UNAVAILABLE` "Google Flights is rate-limiting ... Try again after <time>": no Google search before then; offer `search_flights_skyscanner` (paid) for this route and date, or wait.
@@ -74,7 +75,7 @@ C1. Fallback: Google Flights' date grid in the browser (click the departure date
 ### Steps
 1.  `search_dates(origin=<o>, destination=<d>, start_date=<s>, end_date=<e>, trip_nights=<n>, currency=<code>)`.
 2.  Take the 3 cheapest dates, plus any date the traveller named.
-3.  For each, show its `options`: every airline's cheapest flight that day (up to 10, cheapest first) with flight numbers, departure and arrival times, stops and duration, and `options_count`, the number of flights Google showed. Never show only the price when options came back. On a round trip the options are outbound flights priced as the whole trip; the return is picked later.
+3.  For each, show its `options`: every airline's cheapest flight that day (up to 10, cheapest first) with flight numbers, departure and arrival times, stops (with `layovers`) and duration, and `options_count`, the number of flights Google showed. Never show only the price when options came back. Options carry the same fields as `search_flights` itineraries at `detail="summary"` (airport codes named once in `airports`, `self_transfer`, CO2 with the route's `co2_typical_g` at the top). On a round trip the options are outbound flights priced as the whole trip; the return is picked later.
 4.  Before anything is booked or saved, run "Workflow: Flight search" for the date the traveller picks: it lists every flight that day (paged), the returns and the party's price. Dates are economy for 1 adult, and baggage is not in this data.
 
 ### Limits
@@ -106,15 +107,16 @@ C1. Fallback: Google Flights Explore in the browser (`https://www.google.com/tra
 ### Steps
 1.  `search_explore(origin=<o>, departure_date=<d>, trip_nights=<n>, currency=<code>)`.
 2.  Show the list as returned, cheapest first. Rank nothing beyond price; entry rules and seasons are for [compare.md](compare.md).
+3.  `count` is every destination Google showed; 20 come per page. More: `offset=20`, then 40, while the traveller asks. Within 15 minutes a page comes from the same Google read and uses no page load. Each row also has `arrival_date`, `duration` and `layover_duration` (minutes), `lat`, `lng`, `image_url` (Google's photo) and `flights_url`; rows without a price come last.
 
 ### Limits
-One call; up to 20 destinations.
+One search; further pages of the same search only when the traveller asks.
 
 ### Verify
-Each row has a destination, country and price; prices are per Google Flights Explore for 1 adult (say so).
+Each row has a destination, country and price; prices are per Google Flights Explore for 1 adult (say so). A row with no price: "no fare shown".
 
 ### Output
-"From <origin> on <date>, <n> nights, 1 adult (Google Flights Explore, read <checked_at>):" then one line per destination: name, country, price. Then "Pick 2 or 3 to compare?"
+"From <origin> on <date>, <n> nights, 1 adult (Google Flights Explore, read <checked_at>):" then one line per destination: name, country, price, stops and flight time. "<count> destinations; showing <showing>." Then "Pick 2 or 3 to compare?"
 
 ### If it fails
 As "Workflow: Flight search".
