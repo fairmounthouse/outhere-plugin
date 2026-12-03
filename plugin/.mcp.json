@@ -2,7 +2,7 @@
   "mcpServers": {
     "outhere": {
       "type": "http",
-      "url": "https://getouthere.vercel.app/mcp"
+      "url": "https://connect.outhere.com/mcp"
     }
   }
 }

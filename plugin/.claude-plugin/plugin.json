@@ -1,8 +1,11 @@
 {
   "name": "outhere",
-  "displayName": "Outhere",
-  "version": "0.3.18",
-  "description": "Plan a trip from the posts and videos you saved: Claude reads them, checks every place is real and open, compares flight, hotel and tour prices across booking sites with the source and date on every price, and keeps one trip board you can export to Google My Maps.",
-  "author": { "name": "Outhere", "url": "https://outhere.com" },
+  "displayName": "outhere connector",
+  "version": "0.3.19",
+  "description": "The outhere connector gives your agent live prices, places it has checked and the posts and videos you saved: flights and hotels priced across booking sites, every place from a source you can open and checked open or closed, one trip board every chat shares. You make the choices.",
+  "author": {
+    "name": "Outhere",
+    "url": "https://outhere.com"
+  },
   "license": "MIT"
 }

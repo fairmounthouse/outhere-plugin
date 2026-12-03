@@ -1,6 +1,6 @@
-# Outhere
+# outhere connector
 
-Plan a trip from the posts and videos you saved, without handing the choices to an AI.
+On its own, an AI agent plans a trip from memory and a web search. The outhere connector gives it live prices, places it has checked and the posts and videos you saved. You make the choices. More on [outhere.com/connector](https://www.outhere.com/connector.html), part of [outhere](https://www.outhere.com), the network connecting travel advisors with the hotels, villas, yachts and guides worth the journey.
 
 ## Use it
 
@@ -8,7 +8,7 @@ Tell Claude where and when you are going and where your saves are (an Instagram 
 
 ## Data
 
-Sign in at getouthere.vercel.app. Your trips, places and watches are stored by Outhere. Your social logins never leave your browser. Paid lookups are capped per day and per 30 days. Privacy policy: https://getouthere.vercel.app/privacy-policy
+Sign in at plan.outhere.com. Your trips, places and watches are stored by Outhere. Your social logins never leave your browser. Paid lookups are capped per day and per 30 days. Privacy policy: https://plan.outhere.com/privacy-policy
 
 Who receives what (no account data is sent with any search or lookup):
 
@@ -39,6 +39,6 @@ Then turn on updates, which are off by default for marketplaces outside Anthropi
 
 claude.ai and Claude desktop: Customize, Plugins, Add marketplace with `fairmounthouse/outhere-plugin`, and turn on Sync automatically so new versions arrive by themselves. Then open the plugin and connect the Outhere connector to sign in. An uploaded plugin zip does not update itself, so use the marketplace.
 
-ChatGPT, Meta AI, Gemini and other apps: add the connector `https://getouthere.vercel.app/mcp`. They have no skill files to update: the tools and the guide come from the server and are current on every new chat.
+ChatGPT, Meta AI, Gemini and other apps: add the connector `https://connect.outhere.com/mcp`. They have no skill files to update: the tools and the guide come from the server and are current on every new chat.
 
 If the installed skill is older than the current release, Outhere says so on the first call of each chat (`get_profile`), uses the server's guide meanwhile and tells you how to update.
