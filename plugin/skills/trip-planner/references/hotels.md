@@ -48,7 +48,7 @@ One run per question; 10 runs and 10 verify calls per 30 days. `shortlist_more` 
 Each row you show has its price per person per night, where it was seen (seller), `checked_at`, market, guests priced for and tax status. A row whose `room` says "not confirmed" may be a dormitory or a shared bathroom: say so.
 
 ### Output
-`counts`, then a table: # (the row's rank) · hotel · price per person per night (seller, tax status, market) · room name, beds, bathroom (as the row gives them; "not stated" otherwise) · walk to transit (the row's `walk_to_transit`: Google Hotels' walk to the nearest stop it lists, or "not stated") · why it stays (the row's reason) · watch-outs (its "not confirmed" parts) · link · checked. Then `ranking`, once.
+`counts`, then a table: # (the row's rank) · hotel · price per person per night (seller, tax status, market) · room name, beds, bathroom (as the row gives them; "not stated" otherwise) · walk to transit (the row's `walk_to_transit`: Google Hotels' walk to the nearest stop it lists, or "not stated") · why it stays (the row's reason) · watch-outs (its "not confirmed" parts) · `[Book](<link>)` · checked. Then `ranking`, once.
 
 ### If it fails
 *   `UNAVAILABLE` "Try again after HH:MM:SS UTC": no Google search until that time; say "Google Hotels is limiting searches until <time>; ask me again after that and I'll run it once." `UNAVAILABLE` "Google Hotels answered none of the 3 searches" with no time: say "Google Hotels isn't answering right now; ask me again in about 5 minutes." Meanwhile offer `hotel_prices_compare` for a hotel the traveller already has.
@@ -158,7 +158,7 @@ Paid tools: 30 hotels each per 30 days; price at most 5 hotels per question unle
 Same dates, same guests (`fits_party` or the paid row's guests), taxes stated; the paid row's hotel name matches.
 
 ### Output
-A table: seller · nightly price (currency, USD) · stay total (as returned; else nightly × nights, marked "worked out") · guests priced for · taxes · cancellation ("not stated" when absent) · link · checked · suspect. Cheapest first. The traveller's own Booking.com, Expedia or Tripadvisor rows go in the same table.
+A table: seller · nightly price (currency, USD) · stay total (as returned; else nightly × nights, marked "worked out") · guests priced for · taxes · cancellation ("not stated" when absent) · `[Book](<link>)` · checked · suspect. Cheapest first. The traveller's own Booking.com, Expedia or Tripadvisor rows go in the same table.
 
 ### If it fails
 *   `UNAVAILABLE` "Google Hotels is refusing ... Try again after <time>": use the paid tools it names or wait until then.
