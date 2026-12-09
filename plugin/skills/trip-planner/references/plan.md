@@ -15,7 +15,7 @@ Keep an index: `index.md` in the working folder ([capabilities.md](capabilities.
 The traveller shares a day-by-day plan and asks you to check it, or asks you to write one (then step 1 first).
 
 ### Check first
-C1 for the board and `check_places`; C2 for travel times and booking pages. Fallback: without C1, hours from each place's Google Maps page in the browser; without C2, travel times "not confirmed: needs your browser".
+C1 for the board, `check_places` and `compare_ticket_sellers`; C2 for travel times and booking pages. Fallback: without C1, hours from each place's Google Maps page in the browser; without C2, travel times "not confirmed: needs your browser".
 
 ### Inputs
 *   The plan: pasted in the chat or in a file the traveller names; ask "Paste your plan, or tell me which file it's in."
@@ -24,28 +24,29 @@ C1 for the board and `check_places`; C2 for travel times and booking pages. Fall
 *   Times: as the plan gives them; a plan with no times is checked for closed days only, and travel times use "leave now".
 
 ### Steps
-1.  **Writing a plan** (only when asked): which days are in which city comes from the chat or "Workflow: Route and city split"; else ask "Which days are in which city?" Read the hours first (step 2). Then take the places of each city from `list_places` that are not closed or removed (chosen items first, then by most independent sources, at most days × 6), group them by district (the word before the city at the end of `maps_query`; a query with only a city: the district in the listing's address on Google Maps), put 4 to 6 stops a day in one district or two within 20 minutes by transit ("Workflow: Between two places"), start at 09:00 and allow 1.5 hours a stop plus travel (our defaults), order them so each stop is open at its time, and mark each stop with its source. Then check it with steps 2 to 7.
+1.  **Writing a plan** (only when asked): which days are in which city comes from the chat or "Workflow: Route and city split"; else ask "Which days are in which city?" Read the hours first (step 2). Then take the places of each city from `list_places` that are not closed or removed (chosen items first, then by most independent sources, at most days × 6), group them by district (the word before the city at the end of `maps_query`; a query with only a city: the district in the listing's address on Google Maps), put 4 to 6 stops a day in one district or two within 20 minutes by transit ("Workflow: Between two places"), start at 09:00 and allow 1.5 hours a stop plus travel (our defaults), order them so each stop is open at its time, and mark each stop with its source. Then check it with steps 2 to 8.
 2.  **Opening:** each stop's `hours` from `list_places` if `status_checked_at` is within 7 days; otherwise `check_places(place_ids=[...])`, or for a stop not on the board `check_places(places=[<name>], location=<city>)` (paid, ask-first rule over 50). Flag a stop planned outside its hours or on its closed day.
 3.  **Travel:** each pair of consecutive stops with [transport.md](transport.md), "Workflow: Between two places", leaving at the time the plan gives for leaving the first stop.
 4.  **Load:** flag a day with more than 6 stops, or more than 10 hours from the first stop to the last (our rule of thumb, not measured).
 5.  **Booking ahead:** open the stop's Google Maps listing; a "Reserve", "Book" or "Tickets" button, or a source saying to book, means check its booking page ([reminders.md](reminders.md)) and quote the rule; otherwise "booking not checked".
-6.  **Area:** flag a day that goes from one district to another and back (A, B, A), using each stop's district as in step 1.
-7.  Suggest changes as options ("swap Day 2 morning and afternoon: <reason>"); never rewrite the plan unasked.
+6.  **Tickets:** for a stop that sells admission (museum, aquarium, observatory, theme park, show), `compare_ticket_sellers(attraction=<stop>, city=<city>, date=<that day>, travellers=<n>)`. Show its `cheapest` line with the seller's link, the official price beside it (read the attraction's own ticket page and pass `official_price` and `official_url`, or say "official price not read"), and each seller note that says "not listed" or "not checked". Never quote the official price alone.
+7.  **Area:** flag a day that goes from one district to another and back (A, B, A), using each stop's district as in step 1.
+8.  Suggest changes as options ("swap Day 2 morning and afternoon: <reason>"); never rewrite the plan unasked.
 
 ### Limits
 Every stop once; travel times for consecutive pairs only.
 
 ### Verify
-Each flag cites its source: the hours read time, the Maps read time, the booking page.
+Each flag cites its source: the hours read time, the Maps read time, the booking page. Each ticket price names its seller, link and check time.
 
 ### Output
-Per day: each stop with "open <hours> ✓ | closed on <day> ✗ | hours not confirmed", each leg "<a> to <b>: <min> min (Google Maps, read <date>)", and the flags; then the suggested swaps.
+Per day: each stop with "open <hours> ✓ | closed on <day> ✗ | hours not confirmed" and, for a ticketed stop, "tickets from <price> per person on <seller> (<link>, read <time>); official <price>", each leg "<a> to <b>: <min> min (Google Maps, read <date>)", and the flags; then the suggested swaps.
 
 ### If it fails
 `check_places` codes: [board.md](board.md), "Workflow: Check places". No browser: travel times and booking "not confirmed". A plan you cannot read: ask for it as a list, one stop a line.
 
 ### Cost and time
-`check_places` US$0.00023 a stop; about 30 s a leg in the browser, so a 5-stop day takes about 3 minutes (estimate).
+`check_places` US$0.00023 a stop; `compare_ticket_sellers` up to about US$0.16 a ticketed stop (free when repeated within the hour), 20 to 60 s; about 30 s a leg in the browser, so a 5-stop day takes about 3 minutes (estimate).
 
 ## Workflow: Route and city split
 

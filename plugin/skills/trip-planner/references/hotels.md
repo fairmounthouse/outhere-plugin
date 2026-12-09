@@ -124,7 +124,7 @@ The rate you quote fits the party, its dates match the stay, and its room name m
 "<hotel>, <room name> (<beds>, <private | shared> bathroom): <price> a night for <n> guests (<price_basis>), <seller>, cancel free until <date> | non-refundable, breakfast <yes | no | not stated>, <link>, checked <checked_at>. Walk to <station>: <min> min (Google Hotels, or Google Maps read <date>). Reviews: <rating> from <review_count> on Google, <other sites' ratings with their scale>; <quotes with dates>."
 
 ### If it fails
-*   `rates_note` present: "Google shows no rates for these dates (twice): it may be sold out." Offer other dates or "Workflow: Hotel sellers".
+*   `rates_note` present: relay it. No rates (twice) may mean sold out: offer other dates or "Workflow: Hotel sellers". Sellers left out: name them, with its Google Hotels link.
 *   `INVALID` "entity_key was not found": take it from a fresh `search_hotels`.
 *   `UNAVAILABLE` "Try again after ...": as in Hotel search. `place_reviews` codes: [sources.md](sources.md), "Route 3: paid lookups".
 

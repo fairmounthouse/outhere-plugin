@@ -3,6 +3,7 @@
 Contents:
 - Platforms and routes
 - Browser rules
+- Workflow: Attraction tickets
 - Workflow: Activity search
 - Workflow: Klook
 - Workflow: KKday
@@ -19,8 +20,8 @@ Tested 1 Dec 2026 on Taipei.
 |---|---|---|---|
 | Viator, Civitatis | Global | Outhere `search_activities` (one list, free); or the traveller's own Viator connector (`search_experiences` needs `searchTerm`, `startDate`, `endDate`) or Civitatis connector (`search-activities` needs `destination`, `startDate`, `days`, `travelers`) | Works |
 | TourRadar | Multi-day group tours | Outhere `search_multiday_tours`, or the TourRadar connector | Works |
-| Klook | Asia (Taiwan, Japan, Korea, HK, SE Asia) | The traveller's browser, or paid `search_activities_klook` | Works without login |
-| KKday | Asia, especially Taiwan | The traveller's browser for search; paid `search_activities_kkday` for dated prices | Works without login |
+| Klook | Asia (Taiwan, Japan, Korea, HK, SE Asia) | Outhere `compare_ticket_sellers` for one attraction (paid); the traveller's browser, or paid `search_activities_klook` | Works without login |
+| KKday | Asia, especially Taiwan | Outhere `compare_ticket_sellers` for one attraction (paid); the traveller's browser for search; paid `search_activities_kkday` for dated prices | Works without login |
 | GetYourGuide | Global, thin in Taiwan | GetYourGuide connector in Claude (no sign-in) | Not tested |
 | Trip.com | Asia; rail, attractions | The traveller's browser: "Attractions & Tours" search | Not tested |
 | 12Go, Airalo and other rail or eSIM sellers | Trains, buses, eSIMs | [transport.md](transport.md) | 12Go blocks servers; Airalo readable (1 Dec 2026) |
@@ -36,6 +37,39 @@ The same rules as [sources.md](sources.md), "Rules for route 1": one tab, read o
 *   **Read the page text, two or three cards at a time** if your browser tool cuts long script output. Avoid the word "cookie" in page scripts; some tools block that output.
 *   **Note the currency** shown in the site header. Both sites showed US$ by default in the test.
 *   **Links:** canonical form, tracking removed: Klook `https://www.klook.com/activity/<id>-<slug>/`; KKday the URL the product page names as canonical (`/en/product/<id>` redirects to it).
+
+## Workflow: Attraction tickets
+
+### When
+A ticketed attraction (museum, aquarium, observatory, theme park, show) in a day plan ([plan.md](plan.md), "Workflow: Check a day plan" step 6) or a question ("tickets for Singapore Oceanarium?"). Report #53 (8 Dec 2026): an agent quoted the official S$55 when Klook sold the same ticket for S$47.
+
+### Check first
+C1 for `compare_ticket_sellers`. Fallback: C2 and "Workflow: Klook" and "Workflow: KKday"; with neither, the search links and "resellers not checked".
+
+### Inputs
+The attraction as its sign names it; its city; the day; the party (`travellers`, adults); the official price and page if you read them.
+
+### Steps
+1.  `compare_ticket_sellers(attraction=<name>, city=<city>, date=<YYYY-MM-DD>, travellers=<n>, currency=<code>)`. It compares Klook, KKday, Viator and Civitatis by default; `sellers=[...]` narrows it (a retry of one seller).
+2.  Official price: read the attraction's own ticket page and pass `official_price` and `official_url` so it is ranked with the sellers; otherwise say "official price not read".
+3.  Show `cheapest` first, then each row: seller · title · price per person on the date (`price_basis`) · total · what it covers (`includes`, `other_tickets`) · cancellation · link · checked. A "from" price is not for the date: say so.
+4.  Repeat every `sellers` note that says "not listed" or "not checked", with its `search_links` link; say once that Trip.com and Pelago are not read (`not_covered`). Say what the call cost (`cost`).
+5.  Follow `next` when the traveller picks, or to retry a seller.
+
+### Limits
+One call per attraction and day; 20 comparisons per 30 days (Klook and KKday searches), reused free within the hour.
+
+### Verify
+Every price names its seller, `price_basis`, link and `checked_at`; the official price is the traveller's or your reading, with its page.
+
+### Output
+`cheapest` line, then a table: seller · ticket · price per person on <date> · total for <n> · covers · cancellation · link · checked; then the not-listed and not-checked sellers with links.
+
+### If it fails
+A seller "not checked: ALLOWANCE" or "BUDGET": say so, give its search link; the other rows stand. `INVALID` (past date, official price without its page): fix.
+
+### Cost and time
+Up to about US$0.16 (Klook US$0.05 + US$0.06 dated, KKday US$0.025 + US$0.012 a product); Viator and Civitatis free; 20 to 60 s.
 
 ## Workflow: Activity search
 
@@ -57,7 +91,7 @@ C1 for `search_activities` and `search_multiday_tours`. Fallback: the traveller'
 3.  Drop rows that are off topic or whose `location` is outside the trip's cities; a `location` of "not confirmed" may be another city: say so.
 4.  Once the traveller picks a day for a shortlisted activity: `search_activities(destination=<city>, start_date=<that day>, end_date=<that day>, travellers=<n>, query=<words from that activity's title>, confirm_on_start_date=true)`. It checks the first 5 rows, Civitatis first (price and availability on that day), then Viator (group size, `fits_party`); the `confirmed` line says how many were checked. The activity not among them: "not confirmed for <date>". A checked Civitatis row has `sessions`: each time, its modality and every ticket type's price (child tickets too), and `spots` when Civitatis gives them. A checked Viator row has `includes`, `excludes`, `meeting_point` (start, end, pickup), `cancellation` (the policy text), `languages`, `options`, `operator`, `age_bands` and `notes` (the operator's notes): answer "what's included", "where do we meet" and "can we cancel" from them, not by calling again.
 5.  Multi-day group tours, only when the traveller asks for a multi-day or package tour: `search_multiday_tours(query="<country> <n>-day tour")`; rows: tour · operator · days · price · rating · link · checked. `rating_parts` breaks the rating down (guide, food, transport, accommodation, itinerary, operator); `discount` (percent and amount off) means the price is already discounted.
-6.  In East or South-East Asia (Taiwan, Japan, Korea, Hong Kong, Macau, mainland China, South-East Asia), also run "Workflow: Klook" and "Workflow: KKday"; then "Workflow: Compare activities".
+6.  In East or South-East Asia (Taiwan, Japan, Korea, Hong Kong, Macau, mainland China, South-East Asia), also run "Workflow: Klook" and "Workflow: KKday" (for one attraction's tickets, "Workflow: Attraction tickets" does both); then "Workflow: Compare activities".
 7.  The traveller picks an activity or asks how to book it: put it on the board with its price and page link ([board.md](board.md), "Workflow: Budget"), then `ready_to_book(trip_id=<t>, place_id=<id>)` and show its card; they pick the date and travellers on the platform's page.
 
 ### Limits
