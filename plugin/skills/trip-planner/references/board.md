@@ -78,7 +78,7 @@ C1. Fallback: "Outhere isn't connected in this chat, so I'll keep the board as f
 ### Steps
 1.  `get_profile` (if not called in this chat) and match the trip as above.
 2.  `create_trip(name=<name>, start_date=<d>, end_date=<d>, travellers=<n>, rooms=<text>, budget_per_person_usd=<x>)`, leaving out unknown values.
-3.  Keep the returned `trip_id` for every board call in this chat.
+3.  Keep the returned `trip_id` for every board call in this chat. `existing: true` means the traveller already has this board: say "You already have the board '<name>'; I'll keep adding to it." and continue on it. `overlapping_trips` means another board covers some of these dates: ask once whether they meant that board, and if yes use its `trip_id`.
 4.  The answer's `ask`: put its questions in your next message ([profile.md](profile.md), "Workflow: Answer a question").
 
 ### Limits
