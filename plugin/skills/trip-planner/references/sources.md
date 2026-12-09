@@ -139,7 +139,7 @@ With the connector, the paid post tools (each description lists its fields) read
 
 Before a bulk job ([capabilities.md](capabilities.md), "Paid work: ask first"): call `get_usage`, then tell the traveller the count, the cost from the table below, and what it leaves: "141 posts, about US$0.41; 9 of your 150 Instagram lookups left after this". Keep each answer (in `read_links.json` or the breakdown) and reuse it. An identical request inside the reuse period below is free, from the stored answer, which shows when it was first read: say that date when it is not today.
 
-Codes (all in [board.md](board.md), "Error codes"): `BUDGET`, `PAUSED`, `NOT_CONFIGURED`: no more paid calls; say the message and go on free. `ALLOWANCE`: ask for at most what is left, or stop that tool until the date named. `FAILED_PAID` (charged) and `UNAVAILABLE` (after 60 s): retry the item once, then "not read: lookup failed" and a `tool_error` report. `COST_HIGH`: no retry today; a `tool_error` report. `INVALID`: fix the link or `page` as the message says.
+Codes (all in [board.md](board.md), "Error codes"): `BUDGET`, `PAUSED`, `NOT_CONFIGURED`: no more paid calls; say the message and go on free. `ALLOWANCE`: ask for at most what is left, or stop that tool until the date named. `FAILED_PAID` (cost as it says) and `UNAVAILABLE` (after 60 s): retry the item once, then "not read: lookup failed" and a `tool_error` report. `COST_HIGH`: no retry today; a `tool_error` report. `INVALID`: fix the link or `page` as the message says.
 
 | Tool | Allowance per 30 days | About US$ each | Reused for |
 |---|---|---|---|

@@ -210,7 +210,7 @@ Say the message in one line, then do "Then"; a workflow's "If it fails" wins whe
 | `ALLOWANCE` | The tool's 30-day units left are fewer than asked (used, left, date) | Ask for at most what is left, or go on free till then |
 | `PAUSED`, `NOT_CONFIGURED` | Paid research off today | Go on free; say which paid step was skipped |
 | `COST_HIGH` | Costlier than expected; not run or charged | No retry today; a `tool_error` report with `context` "COST_HIGH" |
-| `FAILED_PAID` | Paid lookup failed; cost counts | Retry once; again: "not read: lookup failed", `tool_error` report |
+| `FAILED_PAID` | Lookup failed; charged as it says | Retry once; again: "not read: lookup failed", `tool_error` report |
 | `PAGE_LOADS` | 150 Google page loads used today; resets 00:00 UTC | No Google search till then; browser routes or no-search work |
 | `WATCH_LIMIT`, `FLEX_LIMIT`, `REMINDER_LIMIT` | 10 watches, 2 flexible, 50 reminders | `list_watches` or `list_reminders`; ask which to stop |
 | `PLACE_LIMIT` | 2,000 places on the board | Offer a second board |

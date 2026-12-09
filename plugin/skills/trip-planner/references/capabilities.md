@@ -56,7 +56,7 @@ Say the failed check's line, with the fallback from the workflow's "Check first"
 
 ## Paid work: ask first
 
-Before more than 10 paid calls, more than US$0.10 in one job, or `check_places` on more than 50 places, run C5, then say "<n> <what>, about US$<x>; that leaves US$<a> today and <b> <tool> lookups for 30 days. Go ahead?" and wait for yes. Smaller paid jobs: say the count and cost in the one-line notice and go. Count a failed paid call as spent (`FAILED_PAID`).
+Before more than 10 paid calls, more than US$0.10 in one job, or `check_places` on more than 50 places, run C5, then say "<n> <what>, about US$<x>; that leaves US$<a> today and <b> <tool> lookups for 30 days. Go ahead?" and wait for yes. Smaller paid jobs: say the count and cost in the one-line notice and go. `FAILED_PAID` costs what its message says.
 
 ## Where each workflow's steps are
 
