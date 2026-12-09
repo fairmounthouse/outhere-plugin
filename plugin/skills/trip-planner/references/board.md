@@ -20,7 +20,7 @@ A place record, the same with or without the connector:
 {
   "name": "Tian Jin Onion Pancake",
   "maps_query": "天津蔥抓餅 永康街 台北",
-  "lists": ["all places", "food"],
+  "lists": ["food"],
   "note": "@account (2026-05-31, reel 0:18): \"if you're looking for the best scallion pancake, we had them from this specific shop\"",
   "sources": [
     {"url": "https://www.instagram.com/reel/XXXX/", "author": "@account", "date": "2026-05-31", "quote": "if you're looking for the best scallion pancake, we had them from this specific shop", "kind": "speech", "timestamp_s": 18}
@@ -28,18 +28,18 @@ A place record, the same with or without the connector:
 }
 ```
 
-`kind` is where the claim sits: `caption`, `speech`, `on_screen`, `image`, `visual`, `page` or `review`. Add `"image": 3` for a carousel image and `"sponsored": true` for a sponsored source. `author` is who posted it (`@account`, the channel); it heads the source's line in a Google Maps note. Every source needs a `url` (the canonical form in [sources.md](sources.md)) and a `date`; a place with neither shows as "not confirmed".
+`kind` is where the claim sits: `caption`, `speech`, `on_screen`, `image`, `visual`, `page` or `review`. Add `"image": 3` for a carousel image and `"sponsored": true` for a sponsored source. `author` is who posted it (`@account`, the channel); it heads the source's line in a Google Maps note. Every source needs a `url` (the canonical form in [sources.md](sources.md)); a place with none shows as "not confirmed: no source". The server stamps `read_at`, the day it stored the source; never send it.
 
 `picture_url` (optional) is the picture the trip page shows on the place's card. Pass it only when you already have it from reading the source, and spend no extra calls looking: the post's own image (`og:image` in the page head, or the image `src` you saw in the post), as an `https://` link. Never a stock photo, a search-result image or a picture from another site. Leave it out for YouTube: the page builds the thumbnail from the link. TikTok pages have no picture link worth passing (oEmbed gives none and the page's covers expire), so leave it out there too. A picture that stops loading is hidden, and the card shows its quote.
 
-`date` is when the source was posted, not when you read it. The example's link is a reel; real records write every Instagram link, reels included, as `https://www.instagram.com/p/<code>/` ([sources.md](sources.md)). `on_screen` is text shown in a video frame, `image` is text or a sign in a still image, `visual` is something shown with no text naming it.
+`date` is the date the source itself shows (posted or last updated). A page that shows none gets no `date`: never put today's date there unless the page shows it, since the trip page shows `date` as the published date. The example's link is a reel; real records write every Instagram link, reels included, as `https://www.instagram.com/p/<code>/` ([sources.md](sources.md)). `on_screen` is text shown in a video frame, `image` is text or a sign in a still image, `visual` is something shown with no text naming it.
 
 ## Without the connector
 
 The working folder is defined in [capabilities.md](capabilities.md), "Before a workflow". Keep `breakdown.md` and `read_links.json` with the connector too: they hold what you read and what is not placed.
 
 *   `breakdown.md`: the breakdown from [research.md](research.md), with the route you used at the top, and the not-placed list.
-*   `places.json`: `{"approved": false, "places": [...], "not_placed": [{"name": "...", "source": "<url>", "reason": "..."}]}`. Set `approved` to `true` only after the traveller says yes. A place checked in their browser adds `"status": "open" | "closed" | "not confirmed"`, `"hours": "<as shown>"` and `"status_checked_at": "<ISO 8601>"`. Its label is worked out as `list_places` does: "sourced and open" with a dated source link and `open` checked in the last 7 days; "closed" when closed; otherwise "not confirmed" with the reasons ("no source", "status not checked in 7 days").
+*   `places.json`: `{"approved": false, "places": [...], "not_placed": [{"name": "...", "source": "<url>", "reason": "..."}]}`. Set `approved` to `true` only after the traveller says yes. A place checked in their browser adds `"status": "open" | "closed" | "not confirmed"`, `"hours": "<as shown>"` and `"status_checked_at": "<ISO 8601>"`. Its label is worked out as `list_places` does: "sourced and open" with a source link and `open` checked in the last 7 days; "closed" when closed; otherwise "not confirmed" with the reasons ("no source"; "status not checked", or "status not checked in 7 days" once a check is older).
 *   `read_links.json`: a list with one entry per collection read: `[{"platform": "instagram", "collection": "Tw", "listed_at": "2026-12-01", "listed": ["<canonical url>", ...], "read": [{"url": "<canonical url>", "read_at": "2026-12-01", "pass": "full", "type": "reel", "speech": "not read"}], "not_read": [{"url": "<canonical url>", "reason": "deleted or private"}]}]`. Posts in `listed` and in neither `read` nor `not_read` are still to read.
 
 The My Maps CSV without the connector: file `<trip name>-mymaps.csv`, one row per place, columns `Name,Address or Query,List,Note,Sources`; several lists joined with `; `, several source links with ` | `. Every place is "not confirmed: status not checked" until its opening status is checked.
@@ -79,6 +79,7 @@ C1. Fallback: "Outhere isn't connected in this chat, so I'll keep the board as f
 1.  `get_profile` (if not called in this chat) and match the trip as above.
 2.  `create_trip(name=<name>, start_date=<d>, end_date=<d>, travellers=<n>, rooms=<text>, budget_per_person_usd=<x>)`, leaving out unknown values.
 3.  Keep the returned `trip_id` for every board call in this chat.
+4.  The answer's `ask`: put its questions in your next message ([profile.md](profile.md), "Workflow: Answer a question").
 
 ### Limits
 One board per trip. A board holds at most 2,000 places.
@@ -106,8 +107,8 @@ C1. Fallback: write `places.json` with `approved: true` and the approved places.
 
 ### Inputs
 *   `trip_id`: from "Workflow: Create a trip board" or `get_profile`.
-*   Each place (the fields of a place in the `save_places` schema): `name`, `maps_query` (local-language name plus district or city, from the map result you matched: [sources.md](sources.md), "Finding the map pin"), `lists` (`all places` plus one of `food`, `sights & activities`, `shopping`, `nightlife`, `stays`, plus any themed list), `note` (flags then claims, [research.md](research.md)), `sources` (as in the place record above), `kind` (default `place`), and `price` only as in "Workflow: Budget". Leave `chosen` out: picks go through `choose_item`. Add a themed list only when the traveller asks for one, named in their words.
-*   Items (`kind` `stay`, `flight`, `activity`, `transport`, `other`): `lists` `all places` plus `stays` (stays), `sights & activities` (activities) or `flights & transport` (flights, transport, other); one source, the page the price came from: `{"url": <link>, "date": <the day you read it>, "kind": "page"}`. `maps_query`: a stay or activity with a place, its local-language name and district; otherwise a unique label: a flight `<ORIG>-<DEST> <YYYY-MM-DD> <flight numbers joined by +>` (a round trip: `<ORIG>-<DEST> <out date>/<back date> <flight numbers>`), a leg `<from> to <to> <YYYY-MM-DD> <mode>`, a pass or eSIM `<product name> <seller>`.
+*   Each place (the fields of a place in the `save_places` schema): `name`, `maps_query` (local-language name plus district or city, from the map result you matched: [sources.md](sources.md), "Finding the map pin"), `lists` (one of `food`, `sights & activities`, `shopping`, `nightlife`, `stays`, plus any themed list; never `all places`: every place is already under All on the trip page and in the "all places" Google Maps list), `note` (flags then claims, [research.md](research.md)), `sources` (as in the place record above), `kind` (default `place`), and `price` only as in "Workflow: Budget". Leave `chosen` out: picks go through `choose_item`. Add a themed list only when the traveller asks for one, named in their words.
+*   Items (`kind` `stay`, `flight`, `activity`, `transport`, `other`): `lists` `stays` (stays), `sights & activities` (activities) or `flights & transport` (flights, transport, other); one source, the page the price came from: `{"url": <link>, "kind": "page"}` (no `date`: the server stamps the day it is saved as `read_at`). `maps_query`: a stay or activity with a place, its local-language name and district; otherwise a unique label: a flight `<ORIG>-<DEST> <YYYY-MM-DD> <flight numbers joined by +>` (a round trip: `<ORIG>-<DEST> <out date>/<back date> <flight numbers>`), a leg `<from> to <to> <YYYY-MM-DD> <mode>`, a pass or eSIM `<product name> <seller>`.
 
 ### Steps
 1.  Before the first save to an existing board, `list_places(trip_id=<id>)` and use the board's own `maps_query` for any place already there under another spelling (same name and district), so it merges instead of duplicating.
@@ -120,7 +121,7 @@ C1. Fallback: write `places.json` with `approved: true` and the approved places.
 50 places per call; 20 sources per place; `name` 1 to 200 characters, `maps_query` 1 to 300, `note` up to 2,000, `lists` up to 10 names of up to 60 characters; 2,000 places per board. Between batches keep only each answer's `saved` line in the chat ([context.md](context.md)).
 
 ### Verify
-The answer's `saved` line ("<c> created, <m> merged") adds up to the batch size, and each returned place has a `place_id`; if not, `list_places`, find the missing places and send those once more. A place labelled "not confirmed: no source" lacks a dated source link: fix it with "Workflow: Update a place".
+The answer's `saved` line ("<c> created, <m> merged") adds up to the batch size, and each returned place has a `place_id`; if not, `list_places`, find the missing places and send those once more. A place labelled "not confirmed: no source" lacks a source link: fix it with "Workflow: Update a place".
 
 ### Output
 "Saved <c> new places and added sources to <m> already on '<trip>'. Not placed: <k> (<name>: <reason>; ...). New places are 'not confirmed: status not checked' until checked."
@@ -324,7 +325,7 @@ Every error starts with a code. Tell the traveller what the message says in one 
 
 | Code | Meaning | Then |
 |---|---|---|
-| `BUDGET` | A research limit is reached: the daily one (US$0.25) resets at 00:00 UTC, the 30-day one (US$5) names the date room frees up | Stop paid calls; carry on with free tools; offer to do the paid step after that time |
+| `BUDGET` | A research limit is reached: the daily one resets at 00:00 UTC, the 30-day one names the date room frees up | Stop paid calls; carry on with free tools; offer to do the paid step after that time |
 | `ALLOWANCE` | That tool's 30-day allowance has fewer units left than the call asks for; the message says used, left and when room frees up | Ask for no more than is left, or carry on with free tools until the date |
 | `PAUSED`, `NOT_CONFIGURED` | Paid research is unavailable today | Carry on with free tools; say which paid step was skipped |
 | `COST_HIGH` | The lookup costs more than expected and was not run (not charged) | Do not retry today; file `report_issue(reporter="agent", kind="tool_error", tool=<tool>, what="COST_HIGH", context="COST_HIGH")` |

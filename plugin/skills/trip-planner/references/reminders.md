@@ -36,12 +36,12 @@ C1. Fallback: "Outhere isn't connected here. Google Flights can track this route
 
 ### Inputs
 *   Which watch: exact dates for a flight, `watch_flight`; a window of up to 31 days with a target, `watch_flexible_flight` (economy, 1 adult); one hotel and dates, `watch_hotel` (its `entity_key` from `search_hotels`, run with the hotel's name and city if this chat has none, and its name). `watch_hotel` takes at most 9 guests a room; a bigger room cannot be watched: say so.
-*   `target_price_usd`: ask "Email you on any new low, or only under a price?" A price in another currency: `convert_currency(amount=<x>, from_currency=<code>, to_currency="USD")` and say the rate and its date. A flexible watch needs one: if `search_dates` ran in this chat, offer its cheapest price as the reference; otherwise ask "Alert you under what price?" After booking, the booked nightly price in USD. `watch_hotel`'s target is the room's nightly price: a per-person cap times the guests in the room. `watch_flight`'s target is the price for all `adults` together: a per-person figure times the adults. `watch_flexible_flight` prices 1 adult.
+*   `target_price_usd`: ask "Email you on any new low, or only under a price?" A price in another currency: `convert_currency(amount=<x>, from_currency=<code>, to_currency="USD")` and say the rate and its date. A flexible watch needs one: if `search_dates` ran in this chat, offer its cheapest price as the reference; otherwise ask "Alert you under what price?" After booking, the booked nightly price in USD. `watch_hotel`'s target is the room's nightly price: a per-person cap times the guests in the room. `watch_flight`'s target is the price for all `adults` together: a per-person figure times the adults. `watch_flexible_flight` prices 1 adult. Suggest a target under today's price. A target at or above today's price is met already: the watch then treats today's price as the low and emails only a lower one.
 *   `adults`: the party (flights 1 to 9; hotels the guests in one room, 1 to 9). `cabin`: as searched.
 
 ### Steps
 1.  Unless the traveller's yes already named the route or hotel, dates and target, say what will be created and wait for yes: "Watch <route or hotel>, <dates>, <party>? It's checked daily, and you get an email at the address you signed in to Outhere with when there's a new low<, at or under US$<target>>."
-2.  `watch_flight(origin=<o>, destination=<d>, departure_date=<d1>, return_date=<d2>, cabin=<c>, adults=<n>, target_price_usd=<t>)`, or `watch_flexible_flight(origin=<o>, destination=<d>, start_date=<s>, end_date=<e>, target_price_usd=<t>, trip_nights=<n>)`, or `watch_hotel(entity_key=<k>, hotel_name=<name>, check_in=<d>, check_out=<d>, adults=<n>, target_price_usd=<t>)`. Each prices once now.
+2.  `watch_flight(origin=<o>, destination=<d>, departure_date=<d1>, return_date=<d2>, cabin=<c>, adults=<n>, target_price_usd=<t>)`, or `watch_flexible_flight(origin=<o>, destination=<d>, start_date=<s>, end_date=<e>, target_price_usd=<t>, trip_nights=<n>)`, or `watch_hotel(entity_key=<k>, hotel_name=<name>, check_in=<d>, check_out=<d>, adults=<n>, target_price_usd=<t>)`. Each prices once now. When the watch is for a trip on the board (this chat's `create_trip`, or a trip in `get_profile`), add `trip_id=<id>`, as `add_reminder` takes it: the trip page then shows the watch.
 3.  Give the current price from the answer.
 
 ### Limits
@@ -51,7 +51,7 @@ C1. Fallback: "Outhere isn't connected here. Google Flights can track this route
 The answer has a `watch_id` and a current price for the dates and party you sent.
 
 ### Output
-"Watching <label>: now US$<current_price_usd> (<your currency> <x>). Checked daily; an email to your Outhere sign-in address on a new low<, at or under US$<target>>." No current price in the answer: "not priced yet; the first daily check prices it".
+"Watching <label>: now US$<current_price_usd> (<your currency> <x>). Checked daily; an email to your Outhere sign-in address on a new low<, at or under US$<target>>." No current price in the answer: "not priced yet; the first daily check prices it". `target_met_now: true`: add "Today's US$<current_price_usd> already meets your US$<target> target, so you get an email only if it drops below US$<current_price_usd>. Want a lower target?"
 
 ### If it fails
 *   `WATCH_LIMIT` or `FLEX_LIMIT`: `list_watches`, show them, and ask "You have 10 watches (2 flexible at most). Stop or pause one of these to add this?"; then "Workflow: Manage watches and reminders".

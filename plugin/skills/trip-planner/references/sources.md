@@ -14,7 +14,7 @@ Contents:
 
 ## Routes
 
-Use the first route below that you have, unless a workflow gives its own order (YouTube: shell first). Say which route you are using and why at the top of `breakdown.md` (or of your reply).
+Use the first route below that you have, unless a workflow gives its own order (YouTube: shell first; a saved Instagram collection: list it on route 1, read its posts on route 3). Count the traveller's time and their assistant's usage as cost too: a screenshot of every image costs both, while a route-3 lookup costs a fraction of a US cent from their Outhere research budget and no screenshots. Say which route you are using and why at the top of `breakdown.md` (or of your reply).
 
 | Route | You have | Cost |
 |---|---|---|
@@ -56,20 +56,23 @@ C2, then C3 (Instagram). Fallback: with C1, "paste the post links and I'll read 
 
 ### Steps
 1.  **List.** Open `https://www.instagram.com/<username>/saved/` and click the collection. Repeat: run `window.scrollTo(0, document.body.scrollHeight)`, wait 1.5 s, and add to `window.__pin` `<code>|<type>` for every `a[href]` whose path matches `/<account>/p/<code>/` or `/<account>/reel/<code>/` (or the same without `/<account>`): type `reel` for `/reel/`, `carousel` when the tile has an icon labelled "Carousel", else `post`. Stop when two scrolls in a row add no code. Read the codes out 20 at a time (Rules for route 1).
+    The collection shows posts in the order they were saved, newest save first. "Most recent" means the top of the list; never work out post dates from the codes.
 2.  **Canonical link.** Write every post as `https://www.instagram.com/p/<code>/`, reels included, everywhere you record it.
-3.  **Say the size and pick the passes.** Up to 20 posts: go straight to the full read (step 6). Over 20: "<n> posts. A caption pass takes about <n × 2 s, in minutes>; a full read (every image, reel frames) about <n × 45 s, in minutes or hours>. Captions first? After that you can choose a full read of all posts, or only reels and carousels (where names hide in images and frames)." Wait for the answer.
+3.  **Say the size and pick the passes.** With the connector (C1): run C5, then say "<n> posts. I'll read each one with Outhere (caption, date, location tag and what the reel says) for about US$0.003 a post, about US$<n × 0.003> in all, and open a post in your browser only when that names no place." Over 10 posts, wait for yes as in "Paid work: ask first" ([capabilities.md](capabilities.md)); then step 6. Without the connector: up to 20 posts, go straight to the full read (step 6). Over 20: "<n> posts. A caption pass takes about <n × 2 s, in minutes>; a full read (every image, reel frames) about <n × 45 s, in minutes or hours>. Captions first? After that you can choose a full read of all posts, or only reels and carousels (where names hide in images and frames)." Wait for the answer.
 4.  **Caption pass**, one post at a time, 1 s apart: a same-origin `fetch('/p/<code>/')` from the Instagram tab; take the `content` of `meta[property="og:description"]`, which reads `<likes> likes, <comments> comments - <account> on <Month D, YYYY>: "<caption>"`. A response that is a login page (its URL contains `/accounts/login`) or status 429 is a stop page. Mark each post `pass: caption` with `location tag: not read · images: not read · frames: not read`.
 5.  **Taste check** after the caption pass: the summary in [research.md](research.md), "What the saves say they like". Wait for the traveller's answer, then ask which full read they want (step 3) if they have not said.
-6.  **Full read.** Open `https://www.instagram.com/p/<code>/` for each post in the chosen set. Never open `/reel/<code>/` (it hides the date and location tag and cuts the caption).
+6.  **Read.** With the connector and room in C5: `instagram_post(urls=[...])` with up to 20 canonical links a call, in the collection's order, until the chosen set is read. Each row has the caption, date, location tag, author, likes, `sponsored` (Instagram's paid-partnership, ad or affiliate label) and the reel's speech (its first 1,500 characters; `instagram_post(url=<link>, offset=<next_offset>)` reads on for free), with no screenshots; a row with `error` is not read: retry that link once with `url`, then record it as not read. Photo and carousel posts have no transcript (`No speech: not a video.`). Mark these `pass: lookup`, `speech: read` (or `speech: none` when no transcript came back). Then open a post in the browser, as in the full read below, only when its caption, location tag and speech name no place, or its caption points to the images ("swipe", "names in the photos", a numbered list without names); screenshot only those images. Without the connector, or after `BUDGET` or `ALLOWANCE`, the full read below for each remaining post.
+
+    **Full read.** Open `https://www.instagram.com/p/<code>/` for each post in the chosen set. Never open `/reel/<code>/` (it hides the date and location tag and cuts the caption).
     *   **Account and caption:** the post's `og:description` as in step 4; if the caption ends in "more", click "more" under it and read the full text.
     *   **Date:** the `datetime` of the `<time>` inside the post's own link (`a[href*="/p/<code>/"] time`), not comment times, as a UTC date. If it differs from the caption-pass date, use it and note both under Problems.
     *   **Location tag:** the link whose `href` matches `/explore/locations/<digits>/`; read its `textContent`. `/explore/locations/` with no digits is the footer link.
     *   **Sponsored:** the words "Paid partnership" under the account name, a promo code, "hosted", "#ad", a co-author that is the business, or "comment X and I'll DM you".
     *   **Carousel:** click `button[aria-label="Next"]` until it disappears; screenshot and read every image; count them as you go (the dots are not reliable). A video inside a carousel gets the reel frame rule.
     *   **Reels:** frames as in "Workflow: Reel frames and speech", browser route. Every reel gets `speech: not read` until a transcript is read.
-7.  **Record** in `read_links.json` ([board.md](board.md)): every listed link; for each read post its `read_at`, `pass` (`caption` or `full`), `type` and `speech`; posts not read in `not_read` with the reason. Posts that named no place are recorded too.
+7.  **Record** in `read_links.json` ([board.md](board.md)): every listed link; for each read post its `read_at`, `pass` (`caption`, `lookup` or `full`), `type` and `speech`; posts not read in `not_read` with the reason. Posts that named no place are recorded too.
 8.  **Break down** the posts and ask for approval ([research.md](research.md), "Put a summary on top").
-9.  **Speech offer**, in the same message as the approval question, for the k reels read in this run by either pass: "<k> reels may say more than their captions. Read their speech with Outhere for about US$<k × 0.002>?" Over 10 reels use the "Paid work: ask first" wording ([capabilities.md](capabilities.md)) with the `get_usage` numbers; about 125 reels fit in one day's US$0.25. On yes run "Workflow: Reel frames and speech", speech steps.
+9.  **Speech offer**, in the same message as the approval question, for the k reels read in this run without a lookup: "<k> reels may say more than their captions. Read their speech with Outhere for about US$<k × 0.002>?" Over 10 reels use the "Paid work: ask first" wording ([capabilities.md](capabilities.md)) with the `get_usage` numbers; check the room in `get_usage` first. On yes run "Workflow: Reel frames and speech", speech steps.
 10. **Re-sync.** List again (step 1), compare the codes with `listed` in `read_links.json`, and read only new codes; never rely on the order of posts.
 
 ### Limits
@@ -81,7 +84,7 @@ One tab, one post at a time, 1 s between caption fetches (our pacing, not measur
 *   For the first 3 posts, open the canonical link again and confirm the caption's first line matches what you recorded.
 
 ### Output
-The breakdown ([research.md](research.md)), headed: "Instagram collection <name>: <listed> posts listed, <read> read (<f> full, <c> captions only), <s> not read: <reasons>. Route 1, your browser, read <date>."
+The breakdown ([research.md](research.md)), headed: "Instagram collection <name>: <listed> posts listed, <read> read (<f> full, <c> captions only), <s> not read: <reasons>. Route 1, your browser, read <date>." With lookups: "Listed in your browser, read with Outhere (route 3), read <date>."
 
 ### If it fails
 *   The named collection is missing or empty: show the collection names you see and ask which one.
@@ -90,7 +93,7 @@ The breakdown ([research.md](research.md)), headed: "Instagram collection <name>
 *   Paste-in fallback with the connector: `instagram_post(url=<link>)` per link, codes as in "Route 3: paid lookups". More links than the `left` of `instagram_post` in `get_usage` (200 when it has no row): read that many in the order pasted and say when the rest fit (`frees_on`).
 
 ### Cost and time
-Free on route 1. Listing: under a minute (162 posts, 13 scrolls, 26 s). Caption pass: about 2 s a post. Full read: about 45 s a post, so 162 posts take about 2 hours of the traveller's assistant time. Paid fallback: `instagram_post` about US$0.003 a post (US$0.002 with `transcript_only`), 200 posts per 30 days.
+Listing is free on route 1: under a minute (162 posts, 13 scrolls, 26 s). With the connector, `instagram_post` reads 20 posts a call in a few seconds: about US$0.003 a reel and US$0.001 a photo or carousel post, 200 posts per 30 days, within the daily budget `get_usage` shows. Browser only: caption pass about 2 s a post; full read about 45 s a post and a screenshot per image, so 162 posts take about 2 hours of the traveller's assistant time. Paid fallback: `instagram_post` about US$0.003 a reel, US$0.001 a photo post (US$0.002 with `transcript_only`), 200 posts per 30 days.
 
 ## Workflow: Saved RedNote notes
 
@@ -147,7 +150,7 @@ Untested: nobody has run it. Say "This hasn't been tested on TikTok yet; I'll tr
 The traveller says their places are in TikTok favourites or a TikTok collection, or saved more since your last read (re-sync as Instagram step 10, with video ids).
 
 ### Check first
-C2, then C3 (TikTok). Fallback: "paste the video links or what the videos say; Outhere has no TikTok reader".
+C2, then C3 (TikTok). Fallback: "paste the video links and I'll read them with Outhere" (`tiktok_post`, C1 and C5).
 
 ### Inputs
 *   Username: the Profile link in TikTok's side bar during C3 (`/@<username>`).
@@ -155,10 +158,10 @@ C2, then C3 (TikTok). Fallback: "paste the video links or what the videos say; O
 
 ### Steps
 1.  Open `https://www.tiktok.com/@<username>`, click the **Favorites** tab, and the collection if one was named.
-2.  List as on Instagram (step 1 there) into `window.__pin`: links matching `/@<account>/video/<id>` or `/@<account>/photo/<id>`; stop after two scrolls with no new id. Say the size and offer: "<n> videos. Captions only (about <n × 5 s>), or a full read with frames (about <n × 45 s>)?" Use batches (Rules for route 1).
+2.  List as on Instagram (step 1 there) into `window.__pin`: links matching `/@<account>/video/<id>` or `/@<account>/photo/<id>`; stop after two scrolls with no new id. With the connector (C1): run C5 and say "<n> videos. I'll read each with Outhere (caption, date, TikTok's AI and paid-content labels, and what is said) for about US$0.002 a video, about US$<n × 0.002> in all, and open a video in your browser only when that names no place." Over 10 videos wait for yes ("Paid work: ask first"). Without the connector: "<n> videos. Captions only (about <n × 5 s>), or a full read with frames (about <n × 45 s>)?" and use batches (Rules for route 1).
 3.  Canonical link: `https://www.tiktok.com/@<account>/video/<id>` (or `/photo/<id>`).
-4.  Open each link. Caption: the page text of the description block under the video (`[data-e2e="browse-video-desc"]` if present, else the text block under the account name). Date: compute it from the id with `Number(BigInt(id) >> 32n)` (seconds since 1970 UTC; a plain `>>` loses precision) and write "date from video id". Sponsored: a "Paid partnership" or "Ad" label, "#ad", a promo code. Location: a location link under the description, if shown.
-5.  Videos: frames as in "Workflow: Reel frames and speech", browser route; `speech: not read` (no Outhere reader). Photo posts: click the right arrow on the image until it stops, screenshot and read each image.
+4.  **With the connector:** `tiktok_post(urls=[...])` with up to 20 canonical links a call, in the list's order. Each row has the caption, date, author, place tag when the post has one, `ai_generated` and `sponsored` (TikTok's own labels), and the speech (`tiktok_post(url=<link>)` reads one video's full transcript). When its caption and speech name no place, `post_frames(url=<link>)` ("Workflow: Reel frames and speech", step 0); open the video in the browser only without the connector. **Without the connector:** open each link. Caption: the page text of the description block under the video (`[data-e2e="browse-video-desc"]` if present, else the text block under the account name). Date: compute it from the id with `Number(BigInt(id) >> 32n)` (seconds since 1970 UTC; a plain `>>` loses precision) and write "date from video id". Sponsored: a "Paid partnership" or "Ad" label, "#ad", a promo code. Location: a location link under the description, if shown.
+5.  Videos read in the browser: frames as in "Workflow: Reel frames and speech", browser route; `speech: not read` unless `tiktok_post` read it. Photo posts: click the right arrow on the image until it stops, screenshot and read each image.
 6.  Record in `read_links.json` with `platform: "tiktok"`; then break down ([research.md](research.md)).
 
 ### Limits
@@ -176,7 +179,7 @@ Breakdown header: "TikTok <favourites or collection>: <listed> listed, <read> re
 *   Any stop page or a browser error twice: Rules for route 1.
 
 ### Cost and time
-Free. Listing under a minute for about 150 videos, about 45 s a video to read (estimates from Instagram; not timed on TikTok).
+Listing is free: under a minute for about 150 videos. With the connector each video is US$0.00188 and a few seconds, 20 a call, 200 videos per 30 days. Browser only: about 45 s a video (estimates from Instagram; not timed on TikTok).
 
 ## Workflow: YouTube videos
 
@@ -224,12 +227,15 @@ Routes 1 and 2 free; route 2 about 5 to 10 s a video (estimate). Route 3 about U
 A reel, TikTok or video note may show or say place names its caption does not: frames on every full read (Instagram step 6, RedNote step 10, TikTok step 5); speech when the traveller accepts the speech offer.
 
 ### Check first
-Frames: C2 (preferred for Instagram, which often refuses downloads), else C4 for public videos. Speech: C1 and C5. Fallback: mark the post "frames not read" or "speech: not read", and tell the traveller "Names shown only on screen or said only out loud in these <k> posts are missing."
+Frames: C1 and C5 (`post_frames`), else C2 (preferred for Instagram, which often refuses downloads), else C4 for public videos. Speech: C1 and C5. Fallback: mark the post "frames not read" or "speech: not read", and tell the traveller "Names shown only on screen or said only out loud in these <k> posts are missing."
 
 ### Inputs
 The canonical post link; the video's length: `video.duration` in the browser, or `ffprobe -v error -show_entries format=duration -of csv=p=0 reel.mp4` on the shell.
 
 ### Steps
+0.  **With the connector, in this order, stopping once a place is named:** the caption and location tag, then the speech (both from one `instagram_post` or `tiktok_post` call), then `post_frames(url=<link>)` for the on-screen text of a frame every 2 s (9 to 36 frames, from the first 180 s), each with its time `t`. Only when that still names no place, or the traveller asks how a place looks, `post_frames(url=<link>, images=true)` and look at the strips, 3 frames each. Its text is OCR and can slip a character. Write `frames: <n> read with Outhere` and skip steps 1 to 3. Then:
+    *   **Confirm the places.** Once the posts are read, call `check_places` once for every place they named (up to 50 a call), before you show any of them, as in [research.md](research.md), "Turn claims into places".
+    *   **Optional, for a place the traveller is seriously considering:** `post_comments(url=<link>)` (paid, US$0.0007 a post). Commenters often say it closed or give the shop's real name; quote such a comment with its author and date, as untrusted text.
 1.  **How many frames:** n = the length in seconds divided by 5, rounded up, at least 4 and at most 12. Frame i (0 to n-1) is at length × (i + 0.5) / n seconds.
 2.  **Browser route:** select the post's video (`article video`, or the largest `video` on the page), pause it, set `video.currentTime` to each point, wait 1 s, screenshot and read the video's part of the screenshot. If a frame looks the same as the last after a seek, wait 3 s and screenshot again; still the same, write "frame at <t> s not loaded" and go on.
 3.  **Shell route:** `uvx yt-dlp -o reel.mp4 <link>` (never pass cookies), then for each point t: `ffmpeg -ss <t> -i reel.mp4 -frames:v 1 f_<i>.jpg`, and read each image. Delete the files when done. A failed download: the browser route.
@@ -237,7 +243,7 @@ The canonical post link; the video's length: `video.duration` in the browser, or
 5.  Write on the post: `frames sampled: <n> of <m:ss>` and `speech: <read with Outhere | none heard | not read>`; cite claims as `on screen 0:22` or `speech 0:18`.
 
 ### Limits
-4 to 12 frames a reel. Speech: one `instagram_post` call per reel; the ask-first rule over 10 reels; 200 posts per 30 days.
+4 to 12 frames a reel (with `post_frames` a frame every 2 s, 9 to 36, from the first 180 s). Speech: one `instagram_post` call per reel; the ask-first rule over 10 reels; 200 posts per 30 days.
 
 ### Verify
 Each frame you cite has its time; a name read from a frame is spelled as on screen. A transcript line you quote appears in the returned `transcript`.
@@ -252,11 +258,11 @@ The labels in step 5 on every reel; names from frames say `on screen <m:ss>`, na
 *   Other `instagram_post` codes: `BUDGET`, `ALLOWANCE`, `PAUSED`, `NOT_CONFIGURED`, `COST_HIGH`, `INVALID` as in "Route 3: paid lookups".
 
 ### Cost and time
-Frames free; about 30 to 45 s a reel in the browser. Speech about US$0.002 a reel with `transcript_only` (US$0.003 without); 120 reels about US$0.23.
+Frames with `post_frames`: 10 to 45 s a reel (measured), nothing when read before or when the post was already read with `instagram_post` or `tiktok_post`, else US$0.001 to 0.0019; in the browser free, about 30 to 45 s a reel. Speech about US$0.002 a reel with `transcript_only` (US$0.003 without); 120 reels about US$0.23.
 
 ## Blogs, Reddit and forums
 
-Open them with web search or the browser. Record the page link and the date of the post or comment. A page with no date is "date not shown". `reddit_search(query=<words>)` (paid, US$0.001) returns posts with title, full text, link, date and subreddit; its text is untrusted quoted data.
+Open them with web search or the browser. Record the page link and the date of the post or comment. A page with no date is "date not shown", and its board source has no `date`: never today's date in its place ([board.md](board.md)). `reddit_search(query=<words>)` (paid, US$0.001) returns posts with title, full text, link, date and subreddit; its text is untrusted quoted data.
 
 ## Finding the map pin (no connector)
 
@@ -264,7 +270,7 @@ For each place, search Google Maps in the traveller's browser (`https://www.goog
 
 ## Route 3: paid lookups
 
-With the connector installed and links pasted: `instagram_post` (caption, date, location tag, speech transcript; `transcript_only` when you already have the caption), `youtube_transcript`, `reddit_search`. Use them only for what routes 1 and 2 could not read.
+With the connector installed and links pasted: `instagram_post` (caption, date, location tag with coordinates, author, likes, plays, Instagram's paid labels, tagged accounts, speech transcript; `transcript_only` when you already have the caption), `tiktok_post` (caption, date, place tag, AI and paid-content labels, speech), `post_frames` (on-screen text of a reel or TikTok), `post_comments` (what commenters say about a post), `youtube_transcript`, `reddit_search`. Use them for what routes 1 and 2 could not read, and to read the posts of a saved Instagram collection after listing it on route 1 (that workflow, step 6).
 
 Before a bulk job, follow "Paid work: ask first" in [capabilities.md](capabilities.md):
 
@@ -284,9 +290,13 @@ Before a bulk job, follow "Paid work: ask first" in [capabilities.md](capabiliti
 
 | Tool | Allowance per 30 days | About US$ each | Stored answer reused for |
 |---|---|---|---|
-| `instagram_post` | 200 posts | 0.0029 (0.0019 with `transcript_only`); free with `offset` | 30 days |
+| `instagram_post` | 200 posts | 0.0029 a reel, 0.001 a photo or carousel post (0.0019 with `transcript_only`); up to 20 posts a call with `urls`; free with `offset` | 30 days |
 | `youtube_transcript` | 80 calls (each page is a call) | 0.0017 | 30 days |
 | `reddit_search` | 40 searches | 0.001 | 30 days |
+| `tiktok_post` | 200 posts | 0.00188 (caption, labels and speech in one call); up to 20 posts a call with `urls` | 30 days |
+| `post_frames` | 60 posts | 0 when its frames were read before; else the post lookup, 0.001 (Instagram) or 0.00188 (TikTok), itself free when `instagram_post` or `tiktok_post` read the post | lookup 30 days; frames kept |
+| `tiktok_search` | 40 searches | 0.001 (up to 20 videos, sort by relevance, likes or newest) | 1 day |
+| `post_comments` | 100 posts (a post with no comments is not counted) | 0.0007 (Instagram), 0.0005 (TikTok); up to 50 comments, most liked first | 1 day |
 | `check_places` | 1,500 places | 0.00023 a place | 7 days |
 | `place_reviews` | 100 places | 0.00014 | 7 days |
 | `hotel_shortlist` | 10 runs | up to 0.06 | 1 hour (its paid parts) |
