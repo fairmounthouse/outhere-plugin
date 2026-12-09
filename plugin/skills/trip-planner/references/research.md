@@ -97,6 +97,8 @@ Each place has at least one source you read in full, with its post link, its pos
 ### Output
 The breakdown and summary, with one coverage line per question first: "<Category>, <city>: <q> queries (<a> <local>, <b> en); <s> sources read; <p> places; last 2 queries added <k> (<x>%); <f1> named once, <f2> twice, so at least <f1² / (2 × f2), rounded> likely unseen; stopped: <floor | saturation | cap | best N covered>; US$<spent> of US$<cap>." With f2 = 0, write "unseen: not estimable".
 
+In the answer, every place drawn from a social post shows, for each post you link: the link, the post's month and year at least (`posted`; add "over a year old" when the row has `old`), and a short quote or summary of that post that names the place. A post you cannot date or that does not name the place is not linked as that place's evidence.
+
 ### If it fails
 *   Web search returns nothing for a query: count it as a query that added 0 and go on. The web search tool errors: retry once; a second error, say "Web search failed, so <platforms left> only" and carry on.
 *   A page will not open (paywall, error): skip it and count it under "could not be read".

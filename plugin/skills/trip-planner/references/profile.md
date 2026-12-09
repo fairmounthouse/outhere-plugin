@@ -24,7 +24,7 @@ None: this call is C1. If it fails, use the C1 lines in [capabilities.md](capabi
 ### Steps
 1.  `get_profile(agent_surface=<surface>, capabilities=[...], agent_model=<model>, app_plan=<plan>)`, leaving out what you do not know ([capabilities.md](capabilities.md), "Before a workflow").
 2.  Preferences: if any are saved, name them all in one question: "Use your saved preferences: <key value, ...>? Say which to skip." Apply only the ones they approve. None saved: say nothing about preferences, except as in step 3.
-3.  No `memberships` and no `notes` saved, and this trip is about flights or hotels: ask once, in the same message, "Anything I should take into account: airline or hotel memberships (program and tier only, never the number), seat or room preferences, things you avoid?" Use what they say in this chat, and offer to save it ("Workflow: Save a preference"). A no or no answer: don't ask again in this chat.
+3.  Loyalty programs, booking-site levels, airlines and hotel chains: don't ask up front. A search's `ask` raises each one when a row in that answer would change ("Workflow: Answer a question"). When the traveller states one anyway, offer to save it under its key ("Workflow: Save a preference").
 4.  Stale ones (`stale: true`, set over 6 months ago): ask in the same message "Your <key> (<value>) was saved in <month year>. Still right?" A no: do not apply it, and offer "Update it, or delete it?" ("Workflow: Save a preference" or "Workflow: Forget a preference").
 5.  Trips: if the destination is known and trips match it (as in [board.md](board.md), "Workflow: Create a trip board", Inputs), say "You have a board '<name>' (<dates>, <places> places). Use it?", or with several "Which board: <names with dates>, or a new one?"
 6.  Recent searches: in the same message, offer at most one watch, for the newest search with a future date: "You looked at <route or hotel> for <date>; want me to watch the price?" Create it only on yes ([reminders.md](reminders.md), "Workflow: Price watch").
@@ -45,24 +45,26 @@ The one-message question in steps 2 to 7; after the answer, one line: "Using: <a
 ### Cost and time
 Free; about 1 s.
 
-## Using memberships and notes
+## Showing what saved answers changed
 
-Apply what the traveller approved, and say on the row which one changed what, so they can see it was used.
+The server applies saved answers itself: it leaves out avoided airlines and hotel chains, applies the saved stops limit, and marks rows. Show the traveller what changed, so they can see their answers were used.
 
-*   **Airline memberships.** Mark each fare on that airline or a partner: "earns <program>". Name an alliance or partner only from the airline's or program's own page, with the link and date; otherwise "partner not confirmed". Tier perks (an extra bag, lounge, seat choice) only from the program's own page with link and date; otherwise "check <program>'s <tier> benefits". With a bag perk confirmed, count it in the all-in comparison.
-*   **Hotel memberships.** For a hotel of that chain, show its own-site row from `compare_hotel_sellers` and say "member rates and points usually need booking on <chain>'s site". Never state a member rate you didn't read.
+*   **`applied`.** One line per answer that changed this result, such as "Left out 3 itineraries on CX (you said avoid CX)". Show each line once, under the results, as it is.
+*   **`member` on a row.** The traveller's program and tier apply there (`Cathay Gold (oneworld Sapphire)`, `Marriott Bonvoy Gold Elite`). Say it on that row. The benefits are in `applied`, quoted from the program's own page: quote them with the link and read date it gives. On a `compare_hotel_sellers` row, `member` is the site level's discount as a condition: show it on that row with "sign in to see your price". Never work out a member price, and never state one you didn't read.
+*   **`preferred` on a row.** Mark the row "your preferred airline" or "your preferred chain".
+*   **`your_bags` on a fare** (`confirm_flight`). Show it beside that fare's bags.
 *   **Notes.** Use each one where it fits: a filter on the search, a row you drop, a warning you add. Say it on the row or in the count line: "Dropped 2 hostels (your note: no hostels)." A note you can't act on with the tools: say so once ("I can't filter by seat, so check aisle seats when you book").
 
 ## Workflow: Answer a question
 
 ### When
-A tool's answer has `ask` (`get_profile`, `create_trip`, `search_flights`, `search_hotels`, `hotel_shortlist`), `onboarding_offer` or `no_board`. The server lists only questions with no answer and no "no" saved, at most 2.
+A tool's answer has `ask` (`get_profile`, `create_trip`, `search_flights`, `search_hotels`, `hotel_shortlist`, `compare_hotel_sellers`), `onboarding_offer` or `no_board`. The server lists only questions with no answer and no "no" saved, at most 2. A loyalty or site-level question comes only when a row in that answer would change.
 
 ### Check first
 None: the answer that carries the question is the check.
 
 ### Inputs
-Each `ask` has `question`, the words to show the traveller, and `save`, the `set_answers` call that stores the answer: replace the example value with theirs and `said` with their own words, quoted from the chat (1 to 200 characters). Trip values:
+Each `ask` has `question`, the words to show the traveller; `why`, what the answer changes; `kept`, what is stored and what never is; and `save`, the `set_answers` call that stores the answer: replace the example value with theirs and `said` with their own words, quoted from the chat (1 to 200 characters). Trip values:
 
 | Slot | Value |
 |---|---|
@@ -76,7 +78,7 @@ Each `ask` has `question`, the words to show the traveller, and `save`, the `set
 Profile values are in "Workflow: Save a preference".
 
 ### Steps
-1.  Show the results as usual, then each `question` as it is, once in this chat. Never hold results back for an answer.
+1.  Show the results as usual, then each ask in one short message: its `question` as it is, then its `why` and `kept`, once in this chat. Never hold results back for an answer.
 2.  They answer: call its `save` with their value and words. They already said it earlier in this chat: save it with those words instead of asking.
 3.  They decline ("no", "just search"): save `{"declined": true, "said": "<their words>"}` for that slot; it is not asked again on that profile or trip.
 4.  `onboarding_offer`: do what it says in the same message, and save only after an explicit yes.
@@ -120,7 +122,14 @@ C1. Fallback: "Outhere isn't connected here, so I can't save it for next time; I
 | `pace` | `relaxed`, `moderate` or `packed` |
 | `dietary`, `interests` | lists of short texts: `["vegetarian"]`; the value replaces the saved list, so send the saved items plus the new one |
 | `mobility` | a short text |
-| `memberships` | structured: `[{"program": "Asia Miles", "tier": "Gold"}]`, tier optional. Program and tier only: the server refuses any number, and Outhere never needs one |
+| `hotel_loyalty` | 1 to 10 `[{"program": "Marriott Bonvoy", "tier": "Gold Elite"}]`, tier optional. Program and tier only: the server refuses any number, and Outhere never needs one |
+| `airline_loyalty` | 1 to 10 `[{"program": "Cathay", "tier": "Gold"}]`, as `hotel_loyalty` |
+| `ota_levels` | 1 to 3 `[{"site": "booking", "level": "Level 2"}]`; site `booking`, `agoda` or `trip`; an unknown level is refused with the site's levels |
+| `preferred_airlines`, `avoid_airlines` | 1 to 10 IATA airline codes: `["CX"]` |
+| `preferred_hotel_chains`, `avoid_hotel_chains` | 1 to 10 short texts, a program, brand or name word: `["Hyatt"]` |
+| `checked_bags` | 0 to 3 per person, for every trip |
+| `max_stops` | 0 to 2, for every trip |
+| `memberships` | the website's older list: `[{"program": "Asia Miles", "tier": "Gold"}]`. A program it names counts as `hotel_loyalty` or `airline_loyalty` until that key is answered; save new ones there |
 | `notes` | unstructured: the traveller's own words, 1 to 30 texts of up to 200 characters: `["aisle seat", "no hostels"]`. Save their wording, not your summary of it |
 
 ### Steps
