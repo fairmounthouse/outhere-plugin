@@ -202,8 +202,7 @@ Free; about 1 s a call.
 
 ## Error codes
 
-Errors start with a code. Say the message in one line, then do "Then".
- A workflow's "If it fails" wins where more specific.
+Say the message in one line, then do "Then"; a workflow's "If it fails" wins where more specific.
 
 | Code | Meaning | Then |
 |---|---|---|
@@ -216,13 +215,13 @@ Errors start with a code. Say the message in one line, then do "Then".
 | `WATCH_LIMIT`, `FLEX_LIMIT`, `REMINDER_LIMIT` | 10 watches, 2 flexible, 50 reminders | `list_watches` or `list_reminders`; ask which to stop |
 | `PLACE_LIMIT` | 2,000 places on the board | Offer a second board |
 | `ISSUE_LIMIT` | 20 traveller or 50 agent reports today | No reports till tomorrow; go on |
+| `RATE_LIMITED` | 60 calls in a minute | Wait the seconds named; then one call at a time |
 | `UNAVAILABLE` "Try again after HH:MM:SS UTC" | Google rate-limits us | No Google search till then (each prolongs it); say the time; the paid tool named, or no-search work; then search once |
-
 | `UNAVAILABLE` "failed on our side", or "Apify is running its limit of 5 lookups at once" | A logged server error, or our queue | Retry once after 60 s; a second server error: `tool_error` report, the workflow's fallback |
 | `UNAVAILABLE` "took longer than 120 s" | Answer dropped; paid parts may be charged | Retry once with fewer items |
 | `UNAVAILABLE`, other | The source did not answer | Never invent values; retry once after 60 s, then the fallback |
 | `INVALID` | An input broke the named rule | Fix it per the message, retry once; never resend unchanged |
-| `NOT_FOUND` | No such trip, place, watch or shortlist | Re-read the id (`get_profile`, `list_places`, `list_watches`, `list_reminders`); a shortlist over 24 hours old: new `hotel_shortlist` |
+| `NOT_FOUND` | No such trip, place, watch or shortlist | Re-read the id (`get_profile` or the `list_` tool); a shortlist over 24 hours old: new `hotel_shortlist` |
 | `UNAUTHORIZED` | Sign-in expired | The C1 sign-in line, [capabilities.md](capabilities.md) |
 | `NO_RESULTS` | Nothing found | Once more with other words (local name, wider area); then "not found" |
 

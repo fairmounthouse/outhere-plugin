@@ -147,7 +147,7 @@ Codes (all in [board.md](board.md), "Error codes"): `BUDGET`, `PAUSED`, `NOT_CON
 | `youtube_transcript` | 40 calls (a page is a call) | 0.0017 | 30 days |
 | `reddit_search` | 40 searches | 0.001 | 30 days |
 | `tiktok_post` | 100 posts | 0.00188 (caption, labels and speech) | 30 days |
-| `post_frames` | 60 posts | 0.001 (Instagram), 0.00188 (TikTok); 0 when read before, or after `instagram_post` or `tiktok_post` | lookup 30 days; frames kept |
+| `post_frames` | 60 posts | 0.001 (Instagram, read fresh), 0.00188 (TikTok); 0 when read before, or after `tiktok_post` | lookup 30 days; frames kept |
 | `post_frames` on a RedNote video | 5 videos | 0 after `xhs_note` read the note from `xhs_search`'s link; else 0.01 | lookup 30 days; frames kept |
 | `tiktok_search` | 40 searches | 0.001 | 1 day |
 | `instagram_search` | 30 searches | 0.0039 | 1 day |

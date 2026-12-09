@@ -86,7 +86,7 @@ Up to 20 hotels a call; no paging or sort. At most 3 areas per question unless t
 ### Output
 Every returned hotel, cheapest first (hotels with no price last, "no rate"): hotel · stars · guest rating (with `review_count` reviews) · headline nightly price (currency, with the USD figure) · checked. Head it with `price_basis` and "Headline prices; rooms and rates not checked."
 
-Photos, nearby places, scores and rates for the hotels the traveller looks at: "Workflow: Hotel details".
+Photos, scores and rates: "Workflow: Hotel details".
 
 ### If it fails
 `UNAVAILABLE` "Try again after HH:MM:SS UTC": no Google search before then; offer "Workflow: Hotel sellers" paid tools for hotels already named. `NO_RESULTS` or an empty list: try a wider `query` (the city) once; still none, "Google Hotels shows nothing for <query> on these dates." A named hotel still missing: "Google Hotels doesn't list <hotel> for these dates." `INVALID` dates (past, 1 to 30 nights): fix. `PAGE_LOADS`: browser fallback.
@@ -144,12 +144,13 @@ C1; C5 before the paid per-site tools. Fallback: the hotel's Google Hotels page 
 
 ### Steps
 1.  `compare_hotel_sellers(entity_key=<k>, check_in=<d>, check_out=<d>, adults=<n>)` (free): the cheapest rate per site for the party, cheapest first, every site Google lists (some with one price and no room: room "not stated"); sellers with no rate for the party are under `dropped`.
-2.  Paid, only when step 1 is throttled (`UNAVAILABLE` naming these tools) or returned fewer than 3 sellers: `hotel_prices_compare(hotel=<name and city>, check_in=<d>, check_out=<d>, adults=<n>)`: every site's price from the Hong Kong point of sale, each with every room offer it lists (`rooms`: room, price, `max_visitors`); quote the cheapest room whose `max_visitors` is at least the guests per room. Currency, market, taxes and source are given once at the top; the hotel comes with its address, phone, neighbourhood and `location_scores`. A returned hotel name that is not the same hotel: drop the result, "not the same hotel".
+2.  Paid, only when step 1 is throttled (`UNAVAILABLE` naming these tools) or returned fewer than 3 sellers: `hotel_prices_compare(hotel=<name and city>, check_in=<d>, check_out=<d>, adults=<n>)`: every site's price from the Hong Kong point of sale, each with every room offer it lists (`rooms`: room, price, `max_visitors`); quote the cheapest room whose `max_visitors` is at least the guests per room. Currency, market, taxes and source are at the top, with the hotel's address and `location_scores`. A returned hotel name that is not the same hotel: drop the result, "not the same hotel".
 3.  Only when the traveller asks for Agoda's or Trip.com's own price, or that site is missing from steps 1 and 2:
-    *   `hotel_prices_agoda(hotel_url_or_name=<agoda.com link>, ...)`: despite the parameter's name it needs the link. Get it by opening `hotel_prices_compare`'s `hotel.url` (the Google Hotels page) in the browser and following the Agoda row, or by web search "<hotel> agoda" for a link shaped `agoda.com/<hotel>/hotel/<city>.html`.
+    *   `hotel_prices_agoda(hotel_url_or_name=<agoda.com link>, ...)`: it needs the link: open `hotel_prices_compare`'s `hotel.url` (Google Hotels) in the browser and follow the Agoda row, or web search "<hotel> agoda" for a link shaped `agoda.com/<hotel>/hotel/<city>.html`.
     *   `hotel_prices_tripcom(hotel=<trip.com link or id>, ...)`: the link from web search "<hotel> trip.com" (it has `hotelId=<digits>` or `-hotel-detail-<digits>`).
 4.  Suspect: a rate under half the median of all the sites' rates together (free and paid) (`suspect: true`, or computed the same way for paid rows) is "unconfirmed: open the seller's page before trusting it".
 5.  One currency: the traveller's (tools convert; the rate and its date are in `fx_shown` or `fx_to_usd`).
+6.  A pick, or "how do I book it": `ready_to_book(trip_id=<t>, place_id=<id>, entity_key=<k>, check_in=<d>, check_out=<d>, adults=<n>, seller=<site>)` on its board item (free). Show the card: facts with sources, `all_in`, `check_at_checkout`, link. Outhere never books.
 
 ### Limits
 Paid tools: 30 hotels each per 30 days; price at most 5 hotels per question unless the traveller asks.
@@ -162,7 +163,7 @@ A table: seller · nightly price (currency, USD) · stay total (as returned; els
 
 ### If it fails
 *   `UNAVAILABLE` "Google Hotels is refusing ... Try again after <time>": use the paid tools it names or wait until then.
-*   `INVALID` "hotel_url_or_name must be an agoda.com hotel link": get the link as in step 3. `INVALID` "hotel must be a trip.com hotel link or its numeric hotel id": the same for Trip.com.
+*   `INVALID` asking for an agoda.com or trip.com link: get it as in step 3.
 *   `FAILED_PAID`, `BUDGET`, `ALLOWANCE`, `PAUSED`, `NOT_CONFIGURED`, `UNAVAILABLE` "Apify ... 5 lookups at once": [board.md](board.md), "Error codes"; the free step 1 result stands.
 
 ### Cost and time
@@ -170,4 +171,4 @@ A table: seller · nightly price (currency, USD) · stay total (as returned; els
 
 ## Reading Google Hotels in the browser
 
-A link's guest count and currency can be silently ignored (1 Dec 2026: "3 adults" in the link gave 2-guest prices, about 30% lower; `curr=HKD` still showed US$). Before quoting, read the page's own travellers control, dates and currency; set them in the page if they differ, then read again. The same applies to Google Flights.
+A link's guest count and currency can be silently ignored (1 Dec 2026: "3 adults" gave 2-guest prices; `curr=HKD` still showed US$). Before quoting, read the page's own travellers control, dates and currency; set them in the page if they differ, then read again. The same applies to Google Flights.
