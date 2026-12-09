@@ -152,6 +152,7 @@ Codes (all in [board.md](board.md), "Error codes"): `BUDGET`, `PAUSED`, `NOT_CON
 | `tiktok_search` | 40 searches | 0.001 | 1 day |
 | `instagram_search` | 30 searches | 0.0039 | 1 day |
 | `xhs_search` | 15 searches | 0.01 | 1 day |
+| `social_search` | each platform's search above | 0.016; 0.027 with Chinese queries | 1 day |
 | `xhs_note` | 20 notes | 0.01 a note; up to 10 a call | 30 days |
 | `post_comments` | 100 posts | 0.0007 (Instagram), 0.0005 (TikTok) | 1 day |
 | `check_places` | 1,500 places | 0.00023 a place | 7 days |
