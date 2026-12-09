@@ -13,7 +13,7 @@ The profile is shared with the Outhere website: a change on either side shows on
 ## Workflow: Load the profile
 
 ### When
-Once at the start of every trip chat (it is also check C1), and whenever the traveller asks what is saved.
+Once at the start of every trip chat (it is also check C1), and whenever the traveller asks what is saved. When a chat starts with another tool, its answer carries `traveller`: the saved preferences, `ask` and `onboarding_offer`. Use them for steps 2, 4 and 7 at once; call `get_profile` for the trips, watches and recent searches.
 
 ### Check first
 None: this call is C1. If it fails, use the C1 lines in [capabilities.md](capabilities.md), "When a check fails", and plan with what the traveller says.
