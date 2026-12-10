@@ -139,7 +139,7 @@ A price you compare is from the product page (or `date_prices`) for the trip dat
 Rows for "Workflow: Compare activities": title · Klook · price on <date> for <ticket> (or "from US$<x>, not confirmed") · covers · rating (Klook's 5-point scale) · reviews · cancellation · canonical link · checked.
 
 ### If it fails
-Browser: a stop page, the stop sentence in [sources.md](sources.md), "Rules for route 1"; then the paid route. Paid: `BUDGET`, `ALLOWANCE`, `FAILED_PAID`, `PAUSED`, `NOT_CONFIGURED`, `UNAVAILABLE` "Apify ... 5 lookups at once": [board.md](board.md), "Error codes".
+Browser: a stop page, the stop sentence in [sources.md](sources.md), "Rules for route 1"; then the paid route. Paid: `BUDGET`, `ALLOWANCE`, `FAILED_PAID`, `PAUSED`, `NOT_CONFIGURED`, `UNAVAILABLE` "busy: Apify ... lookups at once": [board.md](board.md), "Error codes".
 
 ### Cost and time
 Browser free, about 2 minutes for a search and 1 minute a product page (estimate). Paid US$0.05 a search, plus US$0.06 with `date`; 10 to 40 s.

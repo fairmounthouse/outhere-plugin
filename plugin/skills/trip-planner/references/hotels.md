@@ -143,21 +143,21 @@ C1. Fallback: the hotel's Google Hotels page in the browser ("Reading Google Hot
 `entity_key`, dates, `adults` (per room).
 
 ### Steps
-1.  `compare_hotel_sellers(entity_key=<k>, check_in=<d>, check_out=<d>, adults=<n>)`: one call, every seller Google lists plus Agoda and Trip.com read on their own sites (paid, up to US$0.007). Each row is that site's cheapest room for the party: room, nightly and total price, `price_basis`, `cancellation` as the site states it, breakfast, `member_price` (or `member`), the site's `rating`, `link_opens`, and `source` and `checked_at` when not Google's. `cheapest` names the gap to the next; `same_room` the room most sites sell. Every site without a price says why under `not_priced`.
+1.  `compare_hotel_sellers(entity_key=<k>, check_in=<d>, check_out=<d>, adults=<n>)`: paid, about US$0.035. `rooms`: a row per room matched across sites, a cell per site in `sites` (hotel's own site, Booking.com, Agoda, Trip.com, Expedia): all-in `total`, `taxes`, `cancellation` as stated, meals, beds, `includes`, `excludes`, `gap_to_cheapest`, `vs_hotel_site`. A site's `every_cell` holds what its cells share; an empty cell is its reason. `sites`: `source`, `checked_at`, `link`, `rating`, member price, or `why` not read. `other_sellers`: Google's other sellers. Follow `show`.
 2.  Only when step 1 is throttled (`UNAVAILABLE` naming these tools): `hotel_prices_compare(hotel=<name and city>, check_in=<d>, check_out=<d>, adults=<n>)` (paid): every site's price from the Hong Kong point of sale, each with every room offer it lists (`rooms`: room, price, `max_visitors`); quote the cheapest room whose `max_visitors` is at least the guests per room. A returned hotel name that is not the same hotel: drop the result, "not the same hotel".
-3.  `hotel_prices_agoda` and `hotel_prices_tripcom` only when step 1's `not_priced` says that site's listing was not found and the traveller gives its link.
+3.  `hotel_prices_agoda` and `hotel_prices_tripcom` only when step 1's `sites` says that site's listing was not found and the traveller gives its link.
 4.  Suspect: `suspect: true` is "unconfirmed: open the seller's page before trusting it", never the best price.
 5.  One currency: the traveller's (tools convert; the rate and its date are in `fx_shown` or `fx_to_usd`).
 6.  A pick, or "how do I book it": `ready_to_book(trip_id=<t>, place_id=<id>, entity_key=<k>, check_in=<d>, check_out=<d>, adults=<n>, seller=<site>)` on its board item (free). Show the card: facts with sources, `all_in`, `check_at_checkout`, link. Outhere never books.
 
 ### Limits
-`compare_hotel_sellers`' Agoda and Trip.com reads: 60 hotels each per 30 days. Other paid tools: 30 hotels each. Price at most 5 hotels per question unless the traveller asks.
+`compare_hotel_sellers`' reads on Booking.com, Agoda, Trip.com, Expedia and the hotel's own site: 60 hotels each per 30 days. Other paid tools: 30 hotels each. Price at most 5 hotels per question unless the traveller asks.
 
 ### Verify
-Same dates and guests; a direct row's `source` names how its hotel was matched.
+Same dates and guests; each site's `source` names how its hotel was matched, and a cell's `room` the site's own name for the row's room.
 
 ### Output
-A table, cheapest first: site · room (or "not named") · total for the stay with taxes ("taxes not shown" when `price_basis` says not confirmed) · per night · cancellation as returned · breakfast · member price · that site's rating · `[Book](<link>)` · source and checked time. Then each `not_priced` site with its reason and its `search_links` link, and `cheapest`.
+One table: rooms as rows (name, guests, beds), sites as columns. Each cell: total with tax status · gaps · cancellation as returned · meals · inclusions and exclusions · `[Book](<link>)` and checked time. Mark the cheapest; give each empty cell's reason. Then each site's rating and member price, `other_sellers`, and what each saving costs in terms. Never only the cheapest.
 
 ### If it fails
 *   `UNAVAILABLE` "Google Hotels is refusing ... Try again after <time>": use `hotel_prices_compare` or wait until then.
@@ -165,7 +165,7 @@ A table, cheapest first: site · room (or "not named") · total for the stay wit
 *   `FAILED_PAID`, `BUDGET`, `ALLOWANCE`, `PAUSED`, `NOT_CONFIGURED`: [board.md](board.md), "Error codes"; Google's rows stand.
 
 ### Cost and time
-`compare_hotel_sellers` about 15 to 40 s, up to US$0.007 (Agoda US$0.004, Trip.com US$0.003; `cost` says what was reserved). `hotel_prices_compare` US$0.008, about 20 s.
+`compare_hotel_sellers` about 30 to 100 s, about US$0.035 (`cost` says what was reserved; reads are reused free for an hour). `hotel_prices_compare` US$0.008, about 20 s.
 
 ## Reading Google Hotels in the browser
 

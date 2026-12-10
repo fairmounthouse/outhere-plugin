@@ -217,7 +217,7 @@ Say the message in one line, then do "Then"; a workflow's "If it fails" wins whe
 | `ISSUE_LIMIT` | 20 traveller or 50 agent reports today | No reports till tomorrow; go on |
 | `RATE_LIMITED` | 60 calls in a minute | Wait the seconds named; then one call at a time |
 | `UNAVAILABLE` "Try again after HH:MM:SS UTC" | Google rate-limits us | No Google search till then (each prolongs it); say the time; the paid tool named, or no-search work; then search once |
-| `UNAVAILABLE` "failed on our side", or "Apify is running its limit of 5 lookups at once" | A logged server error, or our queue | Retry once after 60 s; a second server error: `tool_error` report, the workflow's fallback |
+| `UNAVAILABLE` "failed on our side", or "busy: Apify ... lookups at once" | A logged server error, or our queue | Retry once after 60 s; a second server error: `tool_error` report, the workflow's fallback |
 | `UNAVAILABLE` "took longer than 120 s" | Answer dropped; paid parts may be charged | Retry once with fewer items |
 | `UNAVAILABLE`, other | The source did not answer | Never invent values; retry once after 60 s, then the fallback |
 | `INVALID` | An input broke the named rule | Fix it per the message, retry once; never resend unchanged |

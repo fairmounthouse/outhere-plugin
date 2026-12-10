@@ -154,7 +154,7 @@ Prices are economy for all adults from the Hong Kong point of sale (`market`), i
 The 5 cheapest itineraries; per itinerary: flights and times, then a table: seller · price (USD and the traveller's currency) · link · checked. Note "Skyscanner, sold from <market>".
 
 ### If it fails
-`BUDGET`, `ALLOWANCE`, `FAILED_PAID`, `PAUSED`, `NOT_CONFIGURED`, `UNAVAILABLE` "Apify ... 5 lookups at once": [board.md](board.md), "Error codes"; then Google Flights.
+`BUDGET`, `ALLOWANCE`, `FAILED_PAID`, `PAUSED`, `NOT_CONFIGURED`, `UNAVAILABLE` "busy: Apify ... lookups at once": [board.md](board.md), "Error codes"; then Google Flights.
 
 ### Cost and time
 Up to US$0.03 a search; 20 to 40 s.
