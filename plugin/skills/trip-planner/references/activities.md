@@ -47,29 +47,28 @@ A ticketed attraction (museum, aquarium, observatory, theme park, show) in a day
 C1 for `compare_ticket_sellers`. Fallback: C2 and "Workflow: Klook" and "Workflow: KKday"; with neither, the search links and "resellers not checked".
 
 ### Inputs
-The attraction as its sign names it; its city; the day; the party (`travellers`, adults); the official price and page if you read them.
+The attraction as its sign names it; its city; the day; the party (`travellers`, adults); the ticket type (`ticket`) if the traveller named one, apart from the attraction.
 
 ### Steps
-1.  `compare_ticket_sellers(attraction=<name>, city=<city>, date=<YYYY-MM-DD>, travellers=<n>, currency=<code>)`. It compares Klook, KKday, Viator and Civitatis by default; `sellers=[...]` narrows it (a retry of one seller).
-2.  Official price: read the attraction's own ticket page and pass `official_price` and `official_url` so it is ranked with the sellers; otherwise say "official price not read".
-3.  Show `cheapest` first, then each row: seller · title · price per person on the date (`price_basis`) · total · what it covers (`includes`, `other_tickets`) · cancellation · link · checked. A "from" price is not for the date: say so.
-4.  Repeat every `sellers` note that says "not listed" or "not checked", with its `search_links` link; say once that Trip.com and Pelago are not read (`not_covered`). Say what the call cost (`cost`).
-5.  Follow `next` when the traveller picks, or to retry a seller.
+1.  `compare_ticket_sellers(attraction=<name>, city=<city>, date=<YYYY-MM-DD>, travellers=<n>, ticket=<type or leave out>, currency=<code>)`. It reads the official site, Klook, KKday, Viator and Civitatis by default; `sellers=[...]` narrows it (a retry of one seller). A ticket type left inside `attraction` is split off on the server.
+2.  Follow `show`: one table, a row per `table` entry, the official site included, then `also_sold_by` as not verified.
+3.  Repeat every `not_read` reason with its `search_links` link, and `discount_codes`. Say what the call cost (`cost`).
+4.  Follow `next` when the traveller picks, wants another ticket type, or to retry a seller.
 
 ### Limits
-One call per attraction and day; 20 comparisons per 30 days (Klook and KKday searches), reused free within the hour.
+One call per attraction and day; 20 comparisons per 30 days (Google searches), reused free within the hour.
 
 ### Verify
-Every price names its seller, `price_basis`, link and `checked_at`; the official price is the traveller's or your reading, with its page.
+Every price names its seller, `price_basis`, link and `read_at`; a from-price or a published price is not the price for the date: say so.
 
 ### Output
-`cheapest` line, then a table: seller · ticket · price per person on <date> · total for <n> · covers · cancellation · link · checked; then the not-listed and not-checked sellers with links.
+`cheapest` line, then the table: seller · ticket (and `not_same_ticket`) · total for <n> with fees · gap to the cheapest and to the official price · date on sale · includes and excludes · cancellation · redemption · ID rules · link · read; then `also_sold_by`, the `not_read` sellers with links, and `opening_hours`.
 
 ### If it fails
-A seller "not checked: ALLOWANCE" or "BUDGET": say so, give its search link; the other rows stand. `INVALID` (past date, official price without its page): fix.
+A seller "not checked: ALLOWANCE", "BUDGET" or "PAUSED": say so, give its search link; the other rows stand. `INVALID` (past date): fix.
 
 ### Cost and time
-Up to about US$0.16 (Klook US$0.05 + US$0.06 dated, KKday US$0.025 + US$0.012 a product); Viator and Civitatis free; 20 to 60 s.
+About US$0.10 to US$0.16 (Google search US$0.015, the official page US$0.007, Klook up to US$0.06 dated, KKday about US$0.012 to US$0.04 a product); Viator and Civitatis free; 20 to 60 s.
 
 ## Workflow: Activity search
 

@@ -12,54 +12,61 @@ Contents:
 
 **Use the traveller's own connectors first.** If Booking.com, Expedia or Tripadvisor connectors are among your tools, use them (read their schemas) for their own prices and reviews, and Outhere's tools for prices across all sites, all in one table.
 
-The party, asked once in one message for what is missing: "Which dates, how many adults, how many rooms and how should beds be split (for example 1 triple, or a twin and a single), your cap per person per night (in which currency), which area, and any deal-breakers (private bathroom, a lift, luggage storage, a window)?" Defaults: the saved `travellers`, `rooms`, `currency` and `budget_per_person_night` from `get_profile`, once the traveller confirmed them ([profile.md](profile.md)). Children: the tools count adults only; count each child aged 2 or over as an adult and say "children counted as adults; child rates not checked". Over 12 adults or 4 rooms: split into groups of up to 4 rooms, one run per group, and say so. Over 30 nights: split the stay into two runs.
+The party, asked once in one message for what is missing: "Which dates, how many adults, how many rooms and how should beds be split (for example 1 triple, or a twin and a single), which area, and any deal-breakers (private bathroom, a lift, luggage storage, a window)?" Defaults: the saved `travellers`, `rooms`, `currency` and `budget_per_person_night` (a band, passed only as `max_per_person_night`) from `get_profile`, once the traveller confirmed them ([profile.md](profile.md)). Children: the tools count adults only; count each child aged 2 or over as an adult and say "children counted as adults; child rates not checked". Over 12 adults or 4 rooms: split into groups of up to 4 rooms, one run per group, and say so. Over 30 nights: split the stay into two runs.
 
 `adults` on `search_hotels`, `get_hotel_details`, `compare_hotel_sellers` and `watch_hotel` is the guests in one room. For 2 or more rooms use "Workflow: Hotel shortlist" (it takes `rooms`), or search with the guests of the larger room and say "prices are per room for <n> guests".
 
 ## Workflow: Hotel shortlist
 
+Outhere curates: find the hotels that fit this traveller first, then the best way to book the one they pick. Price is a band, never the ranking.
+
 ### When
-"Find me a hotel", "where should we stay in <area>", once the area, dates, party, rooms and cap are known.
+"Find me a hotel", "where should we stay in <area>", "somewhere quiet and luxurious", once the area, dates and party are known. A cap is not needed.
 
 ### Check first
-C1, then C5 for one run (up to US$0.06). Fallback without C1, with C2: open Google Hotels for the area (`https://www.google.com/travel/hotels/<area>`), set dates, guests and currency in the page ("Reading Google Hotels in the browser"), sort by lowest price, read the first 20 hotels under the cap, then run "Workflow: Hotel details" (browser parts) on the 3 the traveller picks. Without either: links only and every price "not checked".
+C1, then C5 for one run (up to US$0.06). Fallback without C1, with C2: open Google Hotels for the area (`https://www.google.com/travel/hotels/<area>`), set dates, guests and currency in the page ("Reading Google Hotels in the browser"), keep Google's own order with the hotel class the traveller wants, read the first 20 hotels, then run "Workflow: Hotel details" (browser parts) on the 3 the traveller picks. Without either: links only and every price "not checked".
 
 ### Inputs
-*   `areas`: the area to stay in first, then up to 5 nearby areas in order, as typed in Google Hotels. Ask in the party question "Any nearby areas you'd also stay in?"; add only the areas they name. With C2 you may offer stations on the same train line within about 15 minutes of the first, timed with "Workflow: Between two places" ([transport.md](transport.md)); never from memory. Default: the first area alone.
+*   `said`: the traveller's own words about the stay, quoted ("quiet luxury near Chiado", "cheap but clean", "good for the kids"). The tool reads the tier and style from them and shows what it assumed; don't translate them yourself.
+*   `tier` (budget, mid, upscale, luxury) and `style` (up to 2 of quiet, design, family, party, boutique, heritage): only when the traveller states them in so many words, or answers the tool's `ask`. Never guess them from the budget.
+*   `areas`: 1 to 5 areas, as typed in Google Hotels ("Chiado Lisbon"), each searched the same ways. Add only areas the traveller names; with C2 you may offer nearby ones timed with "Workflow: Between two places" ([transport.md](transport.md)); never from memory.
 *   `check_in`, `check_out`: YYYY-MM-DD, 1 to 30 nights.
-*   `max_per_person_night` in `currency` (saved or stated; say which currency you used).
 *   `adults` (total, 1 to 12) and `rooms` (1 to 4, at most one per adult): 3 adults in a triple is `rooms=1`; in a twin and a single, `rooms=2`.
-*   `must_haves`: `free_cancellation`, `breakfast_included`, `separate_beds` (a bed for every guest in the room, no bunks) and `private_bathroom`, whenever the traveller says they need one, in any words ("we won't share a bed" is `separate_beds`; a saved profile note counts too). A question ("what are the beds like?", "tell me about the bathroom") is not a must-have: answer it from `booking.rooms`. The last two are checked on Booking.com's room table for the dates, so a hotel that only fits on price is not recommended. Other deal-breakers are checked by hand in "Workflow: Hotel details".
-*   `min_rating`: only when the traveller gives one (Google's 1 to 5 scale).
+*   `min_per_person_night`, `max_per_person_night` in `currency`: only when the traveller gave a budget. Never ask for one just to run the search, and never pass a large cap to "exclude nothing".
+*   `stay_types`: hotel by default (budget adds guesthouse and hostel); add `apartment` and the like only when asked.
+*   `named`: hotels the traveller named; they are looked up and ranked with the rest.
+*   `must_haves`: `free_cancellation`, `breakfast_included`, `separate_beds` (a bed for every guest in the room, no bunks) and `private_bathroom`, whenever the traveller says they need one, in any words ("we won't share a bed" is `separate_beds`; a saved profile note counts too). A question ("what are the beds like?") is not a must-have: answer it from `booking.rooms`.
 
 ### Steps
-1.  `hotel_shortlist(areas=[...], check_in=<d>, check_out=<d>, max_per_person_night=<x>, adults=<n>, rooms=<r>, currency=<code>)`, with `must_haves` and `min_rating` when given. Say "Searching Google Hotels, then checking sellers and reviews: about 20 to 100 seconds."
-2.  Show `counts` first, word for word.
-3.  The first answer holds `recommended` (up to 3, each passed every check), `alternatives` (up to 5, each with what was not confirmed), `others_shown` (how many more hotels were priced, and the call that shows them), `dropped` (up to 20, with reasons) and `ranking`. Show `recommended` and `alternatives` as the table in Output, then "<n> more hotels and <d> dropped; want to see them?" Keep `search_id`.
-4.  More rows: `shortlist_more(search_id=<id>)` for the next 20 compact rows, then `offset=20`, `offset=40`, and so on, while the traveller asks; what every row on a page shares (`seen_on`, `guests`, `tax`, `market`, `checked_at`) is given once at the top of the page. `shortlist_more(search_id=<id>, dropped=true)` pages the rest of the dropped hotels.
-5.  The traveller picks an alternative or another row: say "Checking sellers and reviews for #<r>: about US$0.004 a hotel, at most US$0.06" (C5 first), then `shortlist_verify(search_id=<id>, items=[<rank>, ...])`, up to 5 ranks, and show the row's new status.
-6.  A checked row's `booking.rooms` is Booking.com's room table for the party and dates (room, beds, bathroom, size, max people, cancellation, meals, tax, stay total before tax): give beds and bathroom from it, as "(Booking.com room table, <checked_at>)". Its `checks` add `room_needs` (the must-haves above), `recent_reviews` (the 30 newest reviews' average against the overall rating) and `serious_problems` (a dated, quoted report from the last 6 months): put any that are "not confirmed" in the row's watch-outs, with the quote. A checked row's `reviews` says how many of the newest Google Maps reviews were read, their dates and average, and the hotel's `google_place_id`; `shortlist_verify` on its rank adds every seller's rate and the `low_rated` quotes (free for a row already verified), and `place_reviews(place=<google_place_id>)` gives every review's text. For the hotel the traveller leans to, offer "Want me to check the walk to the station and anything else for <hotel>?" and on yes run "Workflow: Hotel details" (it covers what the shortlist marks "not stated").
-7.  Zero recommended: show `counts`, the alternatives and the top drop reasons, then offer "Raise the cap to <the lowest per-person price among hotels dropped as over the cap>, add an area, drop <must-have>, or verify alternatives #<r>?"
+1.  `hotel_shortlist(areas=[...], check_in=<d>, check_out=<d>, adults=<n>, rooms=<r>, said="<their words>", currency=<code>)`, with `tier`, `style`, the band, `named` and `must_haves` when given. Say "Searching Google Hotels, curated lists and posts, then checking the best fits' sellers and reviews: about 30 to 100 seconds."
+2.  Follow `show`. Show `counts` word for word, then every row of `picks` in rank order, each with its `fit` and its `why` lines (each check's evidence with source and date). Never re-sort by price.
+3.  Say what `brief` assumed in one line ("Assumed: luxury, quiet. Change it?"). If the answer has `ask`, put its question once, with its `why`; on an answer, run the same call with the tier it names.
+4.  Run `next`: `compare_hotel_sellers` for the top 2 picks (and #3 when it fits as well as #2) before saying where to book; show each as "Workflow: Hotel sellers" says. Keep `search_id`.
+5.  More rows: `shortlist_more(search_id=<id>)` for the next 20 in fit order, each with its fit and checks, then `offset=20`, `offset=40` while the traveller asks; `shortlist_more(search_id=<id>, dropped=true)` pages the left-out hotels with reasons.
+6.  The traveller picks another row: say "Checking sellers and reviews for #<r>: about US$0.005 a hotel, at most US$0.06" (C5 first), then `shortlist_verify(search_id=<id>, items=[<rank>, ...])`, up to 5 ranks, and show the row's new status and checks.
+7.  A checked row's `booking.rooms` is Booking.com's room table for the party and dates (room, beds, bathroom, size, max people, cancellation, meals, tax, stay total before tax): give beds and bathroom from it, as "(Booking.com room table, <checked_at>)". Its `checks` add `room_needs`, `recent_reviews` and `serious_problems` (a dated, quoted report from the last 6 months): put any "not confirmed" one in the row's watch-outs, with the quote. `place_reviews(place=<google_place_id>)` gives every review's text.
+8.  No picks: show `counts`, the left-out reasons, and offer to widen what left them out (another tier, `stay_types`, the band, an area).
 
 ### Limits
-One run per question; 10 runs and 10 verify calls per 30 days. `shortlist_more` is free and reads the run saved for 24 hours. Paid parts of a run are reused for 1 hour.
+One run per question; 10 runs and 10 verify calls per 30 days. `shortlist_more` is free and reads the run saved for 24 hours. Paid parts of a run are reused for 1 hour, web searches for a day.
 
 ### Verify
-Each row you show has its price per person per night, where it was seen (seller), `checked_at`, market, guests priced for and tax status. A row whose `room` says "not confirmed" may be a dormitory or a shared bathroom: say so.
+Each pick you show has its `why` lines with their sources and dates, and its price per person per night with where it was seen, `checked_at`, market, guests priced for and tax status. A row whose `room` check says "not confirmed" may be a dormitory or a shared bathroom: say so.
 
 ### Output
-`counts`, then a table: # (the row's rank) · hotel · price per person per night (seller, tax status, market) · room name, beds, bathroom (from `booking.rooms` when the row has it, else as the row gives them; "not stated" otherwise) · walk to transit (the row's `walk_to_transit`: Google Hotels' walk to the nearest stop it lists, or "not stated") · why it stays (the row's reason) · watch-outs (its "not confirmed" parts) · `[Book](<link>)` · checked. Then `ranking`, once.
+`counts`, then a table: # · hotel · class · fit · price per person per night (seller, tax status, market, checked) · why (the row's `why` lines, short) · watch-outs (its "not confirmed" parts) · `[Book](<link>)`. Then `ranking`, once, and the room-by-site comparison from `next`.
 
 ### If it fails
-*   `UNAVAILABLE` "Try again after HH:MM:SS UTC": no Google search until that time; say "Google Hotels is limiting searches until <time>; ask me again after that and I'll run it once." `UNAVAILABLE` "Google Hotels answered none of the 3 searches" with no time: say "Google Hotels isn't answering right now; ask me again in about 5 minutes." Meanwhile offer `hotel_prices_compare` for a hotel the traveller already has.
-*   `counts` ending "Not checked: Google Maps reviews: FAILED_PAID": reviews were not read; read them in "Workflow: Hotel details" step 6 for the hotel the traveller picks, and file `report_issue(reporter="agent", kind="tool_error", tool="hotel_shortlist", what="reviews not checked", context="FAILED_PAID")`.
-*   `INVALID`: areas (1 to 6), rooms (1 to 4, one per adult at most), cap (above 0), must_haves, min_rating (1 to 5): fix as the message says.
-*   `UNAVAILABLE` "No <cur> to USD rate right now": ask "What's your cap in US dollars?" and run again with `currency="USD"`.
+*   `UNAVAILABLE` "Try again after HH:MM:SS UTC": no Google search until that time; say "Google Hotels is limiting searches until <time>; ask me again after that and I'll run it once." `UNAVAILABLE` "Google Hotels answered none of the searches" with no time: say "Google Hotels isn't answering right now; ask me again in about 5 minutes." Meanwhile offer `compare_hotel_sellers` for a hotel the traveller already has.
+*   `counts` ending "Not checked: …": what wasn't read (a web search, a list page, posts, reviews) leaves those checks unknown; the ranking stands. For "Google Maps reviews: FAILED_PAID", read them in "Workflow: Hotel details" step 6 and file `report_issue(reporter="agent", kind="tool_error", tool="hotel_shortlist", what="reviews not checked", context="FAILED_PAID")`.
+*   `INVALID`: areas (1 to 5), rooms (1 to 4, one per adult at most), tier, style (up to 2), the band (above 0, floor at most the cap), must_haves: fix as the message says.
+*   `UNAVAILABLE` "No <cur> to USD rate right now": ask for the budget in US dollars and run again with `currency="USD"`.
 *   `NOT_FOUND` "No shortlist #<id> from the last 24 hours": run `hotel_shortlist` again.
 *   `BUDGET`, `ALLOWANCE`: [board.md](board.md), "Error codes"; fall back to "Workflow: Hotel search". `PAGE_LOADS`: no Google search until 00:00 UTC; the browser route ("Reading Google Hotels in the browser").
 
 ### Cost and time
-Up to US$0.06 a run; measured US$0.012 and 33 to 47 s on 2 Dec 2026. `shortlist_verify` about US$0.004 a hotel, up to US$0.06 a call.
+Up to US$0.06 a run: web searches US$0.00038 each, list pages US$0.00015, the social search about US$0.006 (US$0.016 with RedNote), about US$0.005 a verified hotel. `shortlist_verify` about US$0.005 a hotel, up to US$0.06 a call. Each `compare_hotel_sellers` in `next` is about US$0.035.
+
 
 ## Workflow: Hotel search
 

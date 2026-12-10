@@ -29,7 +29,7 @@ C1 for the board, `check_places` and `compare_ticket_sellers`; C2 for travel tim
 3.  **Travel:** each pair of consecutive stops with [transport.md](transport.md), "Workflow: Between two places", leaving at the time the plan gives for leaving the first stop.
 4.  **Load:** flag a day with more than 6 stops, or more than 10 hours from the first stop to the last (our rule of thumb, not measured).
 5.  **Booking ahead:** open the stop's Google Maps listing; a "Reserve", "Book" or "Tickets" button, or a source saying to book, means check its booking page ([reminders.md](reminders.md)) and quote the rule; otherwise "booking not checked".
-6.  **Tickets:** for a stop that sells admission (museum, aquarium, observatory, theme park, show), `compare_ticket_sellers(attraction=<stop>, city=<city>, date=<that day>, travellers=<n>)`. Show its `cheapest` line with the seller's link, the official price beside it (read the attraction's own ticket page and pass `official_price` and `official_url`, or say "official price not read"), and each seller note that says "not listed" or "not checked". Never quote the official price alone.
+6.  **Tickets:** for a stop that sells admission (museum, aquarium, observatory, theme park, show), `compare_ticket_sellers(attraction=<stop>, city=<city>, date=<that day>, travellers=<n>)`. Show its table as its `show` says, the official site's row beside the sellers, and each `not_read` reason. Never quote the official price alone.
 7.  **Area:** flag a day that goes from one district to another and back (A, B, A), using each stop's district as in step 1.
 8.  Suggest changes as options ("swap Day 2 morning and afternoon: <reason>"); never rewrite the plan unasked.
 

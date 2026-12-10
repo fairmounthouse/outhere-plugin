@@ -1,7 +1,7 @@
 {
   "name": "outhere",
   "displayName": "outhere connector",
-  "version": "0.3.29",
+  "version": "0.3.31",
   "description": "The outhere connector gives your agent live prices, places it has checked and the posts and videos you saved: flights and hotels priced across booking sites, every place from a source you can open and checked open or closed, one trip board every chat shares. You make the choices.",
   "author": {
     "name": "Outhere",
